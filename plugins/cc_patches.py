@@ -145,23 +145,56 @@ _CF_REGION_NAMES = frozenset(
 )
 
 
+def _is_region_flag_variable(variable):
+    """Return True for a numeric ``standard_name = region`` variable.
+
+    The CF standard name table allows such variables to hold flags that are
+    translated to region names by ``flag_values`` and ``flag_meanings``.
+    """
+    return np.dtype(variable.dtype).kind in "biuf"
+
+
+def _words(value):
+    """Split an attribute holding blank separated words (str, bytes or array)."""
+    if value is None:
+        return []
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    if isinstance(value, str):
+        return value.split()
+    return [word for item in np.atleast_1d(value).ravel() for word in _words(item)]
+
+
 def _region_labels(variable):
     """Return the region names stored in a ``standard_name = region`` variable.
 
     Handles a single name or several names, stored either as a char array
     (last dimension is the string length) or as a string variable. Trailing
-    spaces and NUL characters used to fill fixed-width labels are removed.
+    spaces and NUL characters used to fill fixed-width labels are removed, and
+    masked or empty labels are skipped. For numeric flag variables, the names
+    are taken from ``flag_meanings`` without reading the data.
     """
-    regions = np.ma.filled(variable[:], "")
+    if _is_region_flag_variable(variable):
+        return _words(getattr(variable, "flag_meanings", None))
+    regions = variable[:]
+    data = np.ma.getdata(regions)
+    if data.dtype.kind not in "SUO":
+        # Nothing readable as text, e.g. an unwritten scalar char variable.
+        return []
+    mask = np.ma.getmaskarray(regions)
+    if mask.any():
+        data = np.where(mask, b"" if data.dtype.kind == "S" else "", data)
     # Join the final character dimension into labels, leaving any preceding
     # dimensions intact so each region is checked separately.
-    if regions.dtype == np.dtype("S1"):
-        regions = chartostring(regions)
+    if data.dtype == np.dtype("S1"):
+        data = chartostring(data)
     labels = []
-    for region in np.atleast_1d(regions).ravel():
+    for region in np.atleast_1d(data).ravel():
         if isinstance(region, bytes):
-            region = region.decode("utf-8")
-        labels.append(str(region).rstrip("\x00 "))
+            region = region.decode("utf-8", errors="replace")
+        label = str(region).rstrip("\x00 ")
+        if label:
+            labels.append(label)
     return labels
 
 
@@ -175,7 +208,8 @@ def check_geographic_region(self, ds):
     that the label values are standardized the variable that contains the labels must be given the standard_name
     attribute with the value region.
 
-    (Patched by cc-plugin-wcrp: supports several region names per variable.)
+    (Patched by cc-plugin-wcrp: supports several region names per variable and
+    numeric flag variables whose flag_meanings are region names.)
 
     :param netCDF4.Dataset ds: An open netCDF dataset
     :rtype: list
@@ -184,6 +218,12 @@ def check_geographic_region(self, ds):
     ret_val = []
     for var in ds.get_variables_by_attributes(standard_name="region"):
         valid_region = TestCtx(BaseCheck.MEDIUM, self.section_titles["6.1"])
+        if _is_region_flag_variable(var) and not _words(getattr(var, "flag_meanings", None)):
+            valid_region.assert_true(
+                False,
+                f"6.1.1 '{var.name}' has numeric values but no flag_meanings "
+                "attribute naming the regions",
+            )
         for region in _region_labels(var):
             valid_region.assert_true(
                 region.lower() in _CF_REGION_NAMES,

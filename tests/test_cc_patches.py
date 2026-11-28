@@ -303,6 +303,192 @@ def test_geographic_region_ocean_basins(tmp_path):
     assert results[0].msgs == []
 
 
+def _write_region_flag_dataset(path, flag_meanings):
+    """Write a numeric region flag variable like CMIP7 ``basin``."""
+    with Dataset(path, "w") as ds:
+        ds.createDimension("i", 6)
+        variable = ds.createVariable("basin", "i4", ("i",), fill_value=-999)
+        variable.standard_name = "region"
+        if flag_meanings is not None:
+            variable.flag_values = np.arange(len(flag_meanings.split()), dtype="i4")
+            variable.flag_meanings = flag_meanings
+        variable[:] = np.ma.masked_equal([0, 1, 2, -999, 1, 0], -999)
+    return path
+
+
+@pytest.mark.parametrize(
+    "flag_meanings, expected_value, expected_msgs",
+    [
+        (
+            "global_land southern_ocean atlantic_ocean pacific_ocean arctic_ocean "
+            "indian_ocean mediterranean_sea black_sea hudson_bay baltic_sea red_sea",
+            (11, 11),
+            [],
+        ),
+        (
+            "global_land Neverland",
+            (1, 2),
+            ["6.1.1 'Neverland' specified by 'basin' is not a valid region"],
+        ),
+        (
+            None,
+            (0, 1),
+            ["6.1.1 'basin' has numeric values but no flag_meanings attribute naming the regions"],
+        ),
+    ],
+    ids=["valid", "invalid", "no_flag_meanings"],
+)
+def test_geographic_region_flags(tmp_path, flag_meanings, expected_value, expected_msgs):
+    """The CF standard name table allows region flags translated by flag_meanings."""
+    path = _write_region_flag_dataset(tmp_path / "basin.nc", flag_meanings)
+
+    with Dataset(path) as ds:
+        results = cc_patches.check_geographic_region(CF1_11Check(), ds)
+
+    assert len(results) == 1
+    assert results[0].value == expected_value
+    assert results[0].msgs == expected_msgs
+
+
+def _write_masked_region_labels(ds):
+    ds.createDimension("basin", 2)
+    ds.createDimension("strlen", 14)
+    variable = ds.createVariable("sector", "S1", ("basin", "strlen"))
+    labels = np.ma.masked_all((2, 14), dtype="S1")
+    labels[0, :] = list("atlantic_ocean")
+    variable[:] = labels
+    return variable
+
+
+def _write_masked_string_labels(ds):
+    ds.createDimension("basin", 2)
+    variable = ds.createVariable("sector", str, ("basin",))
+    variable[0] = "atlantic_ocean"
+    return variable
+
+
+def _write_unwritten_scalar_label(ds):
+    return ds.createVariable("sector", "S1", ())
+
+
+def _write_flag_meanings_string_array(ds):
+    ds.createDimension("i", 2)
+    variable = ds.createVariable("sector", "i4", ("i",))
+    variable.flag_values = np.array([0, 1], dtype="i4")
+    variable.setncattr_string("flag_meanings", ["global_land", "atlantic_ocean"])
+    variable[:] = [0, 1]
+    return variable
+
+
+def _write_blank_flag_meanings(ds):
+    ds.createDimension("i", 2)
+    variable = ds.createVariable("sector", "i4", ("i",))
+    variable.flag_values = np.array([0, 1], dtype="i4")
+    variable.flag_meanings = "  "
+    return variable
+
+
+def _write_two_dimensional_labels(ds):
+    ds.createDimension("x", 2)
+    ds.createDimension("y", 2)
+    ds.createDimension("strlen", 14)
+    variable = ds.createVariable("sector", "S1", ("x", "y", "strlen"))
+    names = [["atlantic_ocean", "pacific_ocean"], ["global", "Neverland"]]
+    variable[:] = np.array(
+        [[list(name.ljust(14, "\x00")) for name in row] for row in names], dtype="S1"
+    )
+    return variable
+
+
+def _write_mixed_case_label(ds):
+    variable = ds.createVariable("sector", str, ())
+    variable[()] = "Atlantic_Ocean"
+    return variable
+
+
+def _write_empty_unlimited_dimension(ds):
+    ds.createDimension("basin", None)
+    ds.createDimension("strlen", 5)
+    return ds.createVariable("sector", "S1", ("basin", "strlen"))
+
+
+@pytest.mark.parametrize(
+    "write, expected_value, expected_msgs",
+    [
+        (_write_masked_region_labels, (1, 1), []),
+        (_write_masked_string_labels, (1, 1), []),
+        (_write_unwritten_scalar_label, (0, 0), []),
+        (_write_flag_meanings_string_array, (2, 2), []),
+        (
+            _write_blank_flag_meanings,
+            (0, 1),
+            ["6.1.1 'sector' has numeric values but no flag_meanings attribute naming the regions"],
+        ),
+        (
+            _write_two_dimensional_labels,
+            (3, 4),
+            ["6.1.1 'Neverland' specified by 'sector' is not a valid region"],
+        ),
+        (_write_mixed_case_label, (1, 1), []),
+        (_write_empty_unlimited_dimension, (0, 0), []),
+    ],
+    ids=[
+        "masked_char_label",
+        "masked_string_label",
+        "unwritten_scalar",
+        "flag_meanings_string_array",
+        "blank_flag_meanings",
+        "two_dimensional_labels",
+        "mixed_case_label",
+        "empty_unlimited_dimension",
+    ],
+)
+def test_geographic_region_edge_cases(tmp_path, write, expected_value, expected_msgs):
+    """Missing labels are skipped, not reported as invalid region names."""
+    path = tmp_path / "region.nc"
+    with Dataset(path, "w") as ds:
+        write(ds).standard_name = "region"
+
+    with Dataset(path) as ds:
+        results = cc_patches.check_geographic_region(CF1_11Check(), ds)
+
+    assert len(results) == 1
+    assert results[0].value == expected_value
+    assert results[0].msgs == expected_msgs
+
+
+class _UnreadableRegionFlags:
+    """Stands in for a large region flag variable whose data must not be read."""
+
+    name = "basin"
+    dtype = np.dtype("i4")
+    shape = (935_760,)
+    flag_values = np.arange(3, dtype="i4")
+    flag_meanings = "global_land southern_ocean atlantic_ocean"
+
+    def __getitem__(self, key):
+        raise AssertionError("the data of a region flag variable was read")
+
+
+class _DatasetWithVariable:
+    def __init__(self, variable):
+        self.variable = variable
+
+    def get_variables_by_attributes(self, **_kwargs):
+        return [self.variable]
+
+
+def test_geographic_region_flags_do_not_read_data():
+    """Region flags are checked from flag_meanings alone, without reading data."""
+    results = cc_patches.check_geographic_region(
+        CF1_11Check(), _DatasetWithVariable(_UnreadableRegionFlags())
+    )
+
+    assert len(results) == 1
+    assert results[0].value == (3, 3)
+    assert results[0].msgs == []
+
+
 # Names of the CF standardized region list (version 5, 12 November 2024) that
 # the list in compliance-checker 6.1.0 lacks.
 CF_REGION_NAMES_ADDED = {

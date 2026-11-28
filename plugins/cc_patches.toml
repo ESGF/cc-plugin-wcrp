@@ -18,9 +18,10 @@
 [patches.geographic_region]
 # CF 6.1.1: CF1_6Check.check_geographic_region crashes for labeled axes with
 # several region names (e.g. the basin axis of hfbasin, htovgyre, sltovgyre),
-# does not remove NUL padding from fixed-width names, and uses an outdated
-# list of region names (missing e.g. atlantic_arctic_ocean); the fix uses the
-# CF standardized region list version 5.
+# does not remove NUL padding from fixed-width names, misreads numeric flag
+# variables (e.g. CMIP7 basin) instead of checking their flag_meanings, and
+# uses an outdated list of region names (missing e.g. atlantic_arctic_ocean);
+# the fix uses the CF standardized region list version 5.
 enabled = true
 min_version = "6.1.0"
 max_version = "6.1.0"
