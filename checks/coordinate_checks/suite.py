@@ -213,6 +213,24 @@ def _data_variable(ds, catalog):
     return ds.variables.get(name) if name else None
 
 
+def _formula_horizontal_dimensions(catalog, horizontal_dimensions):
+    """Dimensions replacing the generic horizontal coordinates (longitude,
+    latitude) in formula-term definitions, e.g. ps(time, latitude, longitude).
+
+    These are the data variable's horizontal grid dimensions, or its site
+    dimension for station data such as ``cl(time, site, lev)``, where the grid
+    check resolves no latitude/longitude grid dimensions.
+    """
+    if horizontal_dimensions is None:
+        return None
+    sites = [
+        str(catalog.data_coordinates[identifier].get("out_name") or identifier)
+        for identifier in catalog.coordinate_ids
+        if coordinate_type(catalog.data_coordinates[identifier]) == "site"
+    ]
+    return [*horizontal_dimensions, *sites]
+
+
 def _check_dimension_order(findings, data_var, catalog, horizontal_dimensions):
     if data_var is None:
         # Variable presence is deliberately owned by the geophysical-variable
@@ -381,6 +399,9 @@ def check_coordinate_catalog(
         nominal_resolution_policy,
         attribute_presence_delegated=nominal_resolution_presence_delegated,
     )
+    formula_horizontal_dimensions = _formula_horizontal_dimensions(
+        catalog, horizontal_dimensions
+    )
     for identifier in catalog.coordinate_ids:
         entry = catalog.data_coordinates[identifier]
         kind = coordinate_type(entry)
@@ -390,7 +411,7 @@ def check_coordinate_catalog(
                 ds,
                 catalog,
                 identifier,
-                horizontal_dimensions,
+                formula_horizontal_dimensions,
                 check_direct_physical_values=check_direct_physical_values,
                 check_formula_derived_profile=check_formula_derived_profile,
                 attributes_allowed_when_unset=attributes_allowed_when_unset,
