@@ -25,6 +25,10 @@ from checks.coordinate_checks.consistency import (
     dimension_metadata_for_summary,
 )
 from checks.utils import infer_frequency, sanitize
+from checks.variable_checks.flag_variable import (
+    is_flag_variable,
+    registry_declares_flags,
+)
 
 # Compliance Checker 6 moved these helpers from compliance_checker.cfutil.
 if not hasattr(cfutil, "get_geophysical_variables"):
@@ -373,6 +377,41 @@ class WCRPBaseCheck(BaseCheck):
         name = getattr(ds, "variable_id", None)
         return str(name).strip() if name else None
 
+    # Whether the project's variable registry records flag_values /
+    # flag_meanings for flag variables. If so, the registry decides which
+    # variables get the flag rules; otherwise the file's attributes do.
+    _registry_flag_metadata = False
+
+    def _main_variable_is_flag(self, ds, var_name, expected_term=None):
+        """Whether the main data variable is a CF flag variable (e.g. basin).
+
+        A registry record declaring flag_values / flag_meanings makes it a flag
+        variable even if the file lacks them. If the registry records flag
+        metadata, a record without it makes it a non-flag variable even if the
+        file adds them. Otherwise the file's flag attributes decide.
+        """
+        if expected_term is not None:
+            if registry_declares_flags(expected_term):
+                return True
+            if self._registry_flag_metadata:
+                return False
+        return is_flag_variable(ds, var_name)
+
+    def _main_variable_rules(self, ds, var_name, expected_term=None):
+        """Return the type rule and attribute rules for the main data variable.
+
+        For CF flag variables (e.g. ``basin``), ``flag_type`` replaces the type
+        rule and the ``flag_attributes`` rules replace the attribute rules of
+        the same key, e.g. the integer ``_FillValue`` and ``missing_value``.
+        See #59.
+        """
+        vcfg = self.config.variable
+        attribute_rules = dict(vcfg.attributes or {})
+        if not self._main_variable_is_flag(ds, var_name, expected_term):
+            return vcfg.type, attribute_rules
+        attribute_rules.update(getattr(vcfg, "flag_attributes", None) or {})
+        return getattr(vcfg, "flag_type", None), attribute_rules
+
     def _configured_variable_severity(self):
         """Highest enabled severity among checks needing the data variable."""
         variable = getattr(self.config, "variable", None) if self.config else None
@@ -382,7 +421,9 @@ class WCRPBaseCheck(BaseCheck):
             variable.existence,
             variable.type,
             variable.dimensions,
+            getattr(variable, "flag_type", None),
             *(variable.attributes or {}).values(),
+            *(getattr(variable, "flag_attributes", None) or {}).values(),
         ]
         severities = [
             self.get_severity(rule.severity)
@@ -398,12 +439,23 @@ class WCRPBaseCheck(BaseCheck):
         return rule is not None
 
     def _variable_registry_owns(self):
-        """Whether an enabled variable rule owns registry lookup failures."""
+        """Whether an enabled variable rule owns registry lookup failures.
+
+        The variable suite looks up the registry, and reports its failures,
+        whenever this is True: for registry-backed attribute rules (including
+        flag rules), and for selecting the flag rules if the registry records
+        flag metadata.
+        """
         variable = getattr(self.config, "variable", None) if self.config else None
-        rules = (variable.attributes or {}).values() if variable is not None else ()
-        return any(
-            rule.cv_source_term_key
-            for rule in rules
+        if variable is None:
+            return False
+        flag_attributes = getattr(variable, "flag_attributes", None) or {}
+        rules = [*(variable.attributes or {}).values(), *flag_attributes.values()]
+        if any(rule.cv_source_term_key for rule in rules):
+            return True
+        return bool(
+            self._registry_flag_metadata
+            and (getattr(variable, "flag_type", None) or flag_attributes)
         )
 
     def _resolve_expected_data_variable(self, ds, severity):

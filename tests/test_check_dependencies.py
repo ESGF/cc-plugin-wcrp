@@ -298,6 +298,57 @@ def test_project_ownership_uses_enabled_rules_not_severity(checker_class, owner_
     assert not any(check() for check in assertions)
 
 
+@pytest.mark.parametrize(
+    "checker_class, owns_for_flag_selection",
+    [
+        (Cmip7ProjectCheck, True),
+        (Cmip6ProjectCheck, False),
+        (Cmip6PlusProjectCheck, False),
+        (C3SCmip6ProjectCheck, False),
+    ],
+)
+def test_variable_registry_ownership_includes_flag_rules(
+    checker_class, owns_for_flag_selection
+):
+    checker = checker_class()
+    checker.config = WCRPConfig.model_validate({
+        "project_name": "test", "project_version": "1",
+        "variable": {"flag_attributes": {"units": {"severity": "L", "cv_source_term_key": "units"}}},
+    })
+    # A registry-backed flag rule makes the variable suite the owner.
+    assert checker._variable_registry_owns()
+
+    # Flag rules without registry keys need the registry only to select them,
+    # which only projects with registry flag metadata (CMIP7) do.
+    checker.config.variable.flag_attributes["units"].cv_source_term_key = None
+    assert checker._variable_registry_owns() is owns_for_flag_selection
+    checker.config.variable.flag_attributes.clear()
+    checker.config.variable.flag_type = WCRPConfig.model_validate({
+        "project_name": "test", "project_version": "1",
+        "variable": {"flag_type": {"severity": "L", "data_type": ["int32"]}},
+    }).variable.flag_type
+    assert checker._variable_registry_owns() is owns_for_flag_selection
+    checker.config.variable.flag_type = None
+    assert not checker._variable_registry_owns()
+
+
+@pytest.mark.parametrize("checker_class", [Cmip7ProjectCheck, Cmip6ProjectCheck])
+def test_configured_variable_severity_includes_flag_rules(checker_class):
+    checker = checker_class()
+    checker.config = WCRPConfig.model_validate({
+        "project_name": "test", "project_version": "1",
+        "variable": {"type": {"severity": "L", "data_type": "real"},
+                     "flag_attributes": {"fill_value": {"severity": "H"}}},
+    })
+    assert checker._configured_variable_severity() == BaseCheck.HIGH
+    checker.config.variable.flag_attributes.clear()
+    checker.config.variable.flag_type = WCRPConfig.model_validate({
+        "project_name": "test", "project_version": "1",
+        "variable": {"flag_type": {"severity": "M", "data_type": ["int32"]}},
+    }).variable.flag_type
+    assert checker._configured_variable_severity() == BaseCheck.MEDIUM
+
+
 @pytest.mark.parametrize("checker_class", [Cmip7ProjectCheck, CordexCmip6ProjectCheck])
 def test_unrelated_coordinate_check_cannot_own_time_prerequisites(checker_class):
     checker = checker_class()
@@ -2046,3 +2097,146 @@ def test_equal_severity_path_consumers_use_fixed_priority():
     drs.filename_vs_directory.severity = "H"
 
     assert checker._drs_directory_structure_owner(drs) == "attributes_vs_directory"
+
+
+def _write_cmip6_ofx_basin(path):
+    """A regular CMIP6 Ofx.basin file as written by CMOR: an int32 region
+    flag variable named like the basin label axis of hfbasin & co."""
+    import numpy as np
+
+    ds = Dataset(path, "w")
+    ds.variable_id = "basin"
+    ds.table_id = "Ofx"
+    ds.frequency = "fx"
+    ds.createDimension("lat", 2)
+    ds.createDimension("lon", 3)
+    ds.createDimension("bnds", 2)
+    lat = ds.createVariable("lat", "f8", ("lat",))
+    lat.standard_name = "latitude"
+    lat.long_name = "Latitude"
+    lat.units = "degrees_north"
+    lat.axis = "Y"
+    lat.bounds = "lat_bnds"
+    lat[:] = [-45.0, 45.0]
+    ds.createVariable("lat_bnds", "f8", ("lat", "bnds"))[:] = [[-90, 0], [0, 90]]
+    lon = ds.createVariable("lon", "f8", ("lon",))
+    lon.standard_name = "longitude"
+    lon.long_name = "Longitude"
+    lon.units = "degrees_east"
+    lon.axis = "X"
+    lon.bounds = "lon_bnds"
+    lon[:] = [60.0, 180.0, 300.0]
+    ds.createVariable("lon_bnds", "f8", ("lon", "bnds"))[:] = [
+        [0, 120], [120, 240], [240, 360]
+    ]
+    basin = ds.createVariable("basin", "i4", ("lat", "lon"), fill_value=np.int32(-999))
+    basin.standard_name = "region"
+    basin.long_name = "Region Selection Index"
+    basin.units = "1"
+    basin.missing_value = np.int32(-999)
+    basin.flag_values = np.arange(11, dtype="i4")
+    basin.flag_meanings = (
+        "global_land southern_ocean atlantic_ocean pacific_ocean arctic_ocean "
+        "indian_ocean mediterranean_sea black_sea hudson_bay baltic_sea red_sea"
+    )
+    basin.cell_methods = "area: mean"
+    basin.cell_measures = "area: areacello"
+    basin[:] = [[0, 2, 3], [1, 4, 0]]
+    return ds
+
+
+@pytest.mark.parametrize(
+    "checker_class",
+    [Cmip6ProjectCheck, Cmip6PlusProjectCheck, C3SCmip6ProjectCheck],
+)
+def test_cmip6_family_regular_ofx_basin_is_not_checked_as_basin_axis(
+    tmp_path, monkeypatch, checker_class
+):
+    """Ofx.basin is the main data variable, not the character basin axis of
+    hfbasin & co. that the coordinate configuration describes."""
+    checker = checker_class()
+    checker._load_split_config()
+    monkeypatch.setattr(
+        checker,
+        "_get_expected_from_registry",
+        lambda *_args, **_kwargs: (
+            # Like the universe record of basin_ti-u-hxy-u: no flag metadata.
+            ExpectedVariableMetadata(
+                id="basin_ti-u-hxy-u",
+                cf_standard_name="region",
+                units="1",
+                long_name="Region Selection Index",
+                dimensions=["longitude", "latitude"],
+                coordinate_out_names={"longitude": "lon", "latitude": "lat"},
+                time_is_climatology=None,
+                cell_methods="area: mean",
+                cell_measures="area: areacello",
+            ),
+            [],
+        ),
+    )
+
+    with _write_cmip6_ofx_basin(tmp_path / "basin_Ofx.nc") as ds:
+        results = [
+            *checker.check_Coordinates(ds),
+            *checker.check_Geophysical_Variable(ds),
+        ]
+
+    failures = [
+        (result.name, message)
+        for result in results
+        if result.value[0] < result.value[1]
+        for message in (result.msgs or [""])
+    ]
+    assert not [
+        failure for failure in failures if "basin" in failure[0] or "basin" in failure[1]
+    ], failures
+    # The main variable gets the integer flag rules.
+    type_results = [r for r in results if r.name == "[VAR005] Variable Type Check: 'basin'"]
+    assert len(type_results) == 1
+    assert type_results[0].value[0] == type_results[0].value[1]
+
+
+@pytest.mark.parametrize(
+    "checker_class",
+    [Cmip6ProjectCheck, Cmip6PlusProjectCheck, C3SCmip6ProjectCheck],
+)
+@pytest.mark.parametrize("axis_dtype, reported", [("S1", False), ("i4", True)])
+def test_cmip6_family_basin_axis_of_other_variables_is_still_checked(
+    tmp_path, monkeypatch, checker_class, axis_dtype, reported
+):
+    """The basin label axis of e.g. hfbasin remains a checked coordinate."""
+    import numpy as np
+
+    checker = checker_class()
+    checker._load_split_config()
+    monkeypatch.setattr(
+        checker,
+        "_get_expected_from_registry",
+        lambda *_args, **_kwargs: (ExpectedVariableMetadata(dimensions=[]), []),
+    )
+
+    with Dataset(tmp_path / "hfbasin.nc", "w") as ds:
+        ds.variable_id = "hfbasin"
+        ds.createDimension("basin", 3)
+        ds.createDimension("strlen", 21)
+        if axis_dtype == "S1":
+            basin = ds.createVariable("basin", "S1", ("basin", "strlen"))
+            names = ["atlantic_arctic_ocean", "indian_pacific_ocean", "global_ocean"]
+            basin[:] = np.array([list(n.ljust(21, "\x00")) for n in names], dtype="S1")
+        else:
+            basin = ds.createVariable("basin", "i4", ("basin",))
+            basin[:] = [0, 1, 2]
+        basin.standard_name = "region"
+        hfbasin = ds.createVariable("hfbasin", "f4", ("basin",))
+        hfbasin.coordinates = "basin"
+        results = checker.check_Coordinates(ds)
+
+    type_failures = [
+        message
+        for result in results
+        if result.name == "[VAR005] Variable Type Check: 'basin'"
+        and result.value[0] < result.value[1]
+        for message in result.msgs
+    ]
+    assert bool(type_failures) is reported, type_failures

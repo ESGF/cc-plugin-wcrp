@@ -70,7 +70,9 @@ class AttributeRule(BaseModel):
 
     # Variable Registry "expected-term" key (must be used alone)
     cv_source_term_key: Optional[str] = None
-    expected_term_comparison: Literal["equal", "contains"] = "equal"
+    # "ordered_list": element-wise comparison in order, e.g. flag_values
+    # (numeric array) or flag_meanings (blank separated words) with a list.
+    expected_term_comparison: Literal["equal", "contains", "ordered_list"] = "equal"
     report_missing_expected_term: bool = False
 
     @model_validator(mode="after")
@@ -301,6 +303,12 @@ class GeophysicalVariableSection(BaseModel):
     type: Optional[VarTypeRule] = None
     dimensions: Optional[VarDimensionsRule] = None
     attributes: Dict[str, AttributeRule] = Field(default_factory=dict)
+    # Rules for CF flag variables (flag_values / flag_meanings, e.g. basin).
+    # ``flag_type`` replaces ``type``; ``flag_attributes`` replace the rules of
+    # the same key in ``attributes``, e.g. for the integer _FillValue and
+    # missing_value of flag variables.
+    flag_type: Optional[VarTypeRule] = None
+    flag_attributes: Dict[str, AttributeRule] = Field(default_factory=dict)
 
 
 # =============================================================================

@@ -121,3 +121,29 @@ severity = "H"
 value_type = "str"
 is_required = false
 as_variable = true
+
+# CF flag variables (flag_values / flag_meanings, e.g. basin) are integer.
+# These rules replace [variable.type] and the attribute rules of the same key
+# above for flag variables. CMOR writes int32; any integer type that can
+# store the required fill value -999 is accepted (not int8 or unsigned types).
+[variable.flag_type]
+# Checks VAR005
+severity = "H"
+data_type = ["int16", "int32", "int64"]
+
+# -999 is the int_missing_value of the CMOR table headers.
+# value_type "data": the attribute must have the variable's type (CF type "D").
+[variable.flag_attributes.fill_value]
+# Checks ATTR001 ATTR002 ATTR003 ATTR004
+severity = "H"
+attribute_name = "_FillValue"
+value_type = "data"
+is_required = true
+constant = -999
+
+[variable.flag_attributes.missing_value]
+# Checks ATTR001 ATTR002 ATTR003 ATTR004
+severity = "H"
+value_type = "data"
+is_required = true
+constant = -999

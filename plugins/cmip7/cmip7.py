@@ -12,6 +12,7 @@ import toml
 from netCDF4 import Dataset
 from compliance_checker.base import BaseCheck, TestCtx
 
+from checks.variable_checks.flag_variable import is_flag_variable
 from plugins.wcrp_base import WCRPBaseCheck
 from plugins.wcrp_schema import WCRPConfig
 
@@ -135,26 +136,17 @@ def _load_toml(path: str) -> dict:
         return toml.load(f)
 
 
-def _is_flag_variable(ds, var_name):
-    """Return True iff ``var_name`` carries CF flag semantics
-    (``flag_values`` or ``flag_meanings``). CMIP7 region-selector
-    variables like ``basin`` and ``siline`` are integer flag variables
-    per CF §7.5 and CMIP7 data descriptor ``type: integer``. The default
-    geophysical_variable.toml rules assume continuous float fields
-    (float ``_FillValue = 1e20`` and float type check) and cannot
-    describe the flag case.
-    """
-    try:
-        attrs = ds.variables[var_name].ncattrs()
-    except Exception:
-        return False
-    return "flag_values" in attrs or "flag_meanings" in attrs
+# Kept for backward compatibility; the helper lives in
+# checks.variable_checks.flag_variable.
+_is_flag_variable = is_flag_variable
 
 
 class Cmip7ProjectCheck(WCRPBaseCheck):
     # Coordinate identities become available only after catalogue setup.
     _defer_consistency_output = True
     _cc_spec = "wcrp_cmip7"
+    # The CMIP7 registry records flag_values / flag_meanings (e.g. basin).
+    _registry_flag_metadata = True
     _cc_spec_version = "1.0"
     _cc_description = "WCRP CMIP7 Project Checks"
     _uses_esgvoc_project_specs = True
@@ -690,13 +682,17 @@ class Cmip7ProjectCheck(WCRPBaseCheck):
             return res
 
         vcfg = self.config.variable
-        # CF flag-valued variables (basin, siline, similar CMIP7 region
-        # selectors) are integer by construction. The default TOML rules
-        # (float type, _FillValue = 1e20, missing_value = 1e20) do not
-        # fit them. Gate the float type check and the two fill/missing
-        # attribute rules on ``is_flag``; everything else still applies.
-        # See #59.
-        is_flag = _is_flag_variable(ds, geo)
+        # Registry metadata, when a variable rule needs it; it also selects
+        # the rules for CF flag variables if the registry records flags.
+        expected_term = None
+        if self._variable_registry_owns():
+            expected_term, vr_r = self._get_expected_from_registry(ds, sev_default)
+            res.extend(vr_r)
+        # CF flag variables (e.g. basin) get their own type and fill value
+        # rules; see WCRPBaseCheck._main_variable_rules.
+        type_rule, attribute_rules = self._main_variable_rules(
+            ds, geo, expected_term
+        )
 
         # existence
         if vcfg.existence:
@@ -704,9 +700,9 @@ class Cmip7ProjectCheck(WCRPBaseCheck):
             res.extend(check_variable_existence(ds, geo, sev))
 
         # type
-        if vcfg.type and not is_flag:
-            sev = self.get_severity(vcfg.type.severity)
-            allowed = configured_data_types(vcfg.type.data_type)
+        if type_rule:
+            sev = self.get_severity(type_rule.severity)
+            allowed = configured_data_types(type_rule.data_type)
             if allowed:
                 res.extend(
                     check_variable_type(ds, geo, allowed_types=allowed, severity=sev)
@@ -725,21 +721,12 @@ class Cmip7ProjectCheck(WCRPBaseCheck):
             sev = self.get_severity(shape_rule.severity)
             res.extend(check_variable_shape(ds, geo, severity=sev))
 
-        # attributes (registry if needed)
-        expected_term = None
-        if vcfg.attributes and any(
-            r.cv_source_term_key for r in vcfg.attributes.values()
-        ):
-            expected_term, vr_r = self._get_expected_from_registry(ds, sev_default)
-            res.extend(vr_r)
-
-        for attr_key, rule in vcfg.attributes.items():
+        # attributes
+        for attr_key, rule in attribute_rules.items():
             if rule.cv_source_term_key and expected_term is None:
                 continue
             sev = self.get_severity(rule.severity)
             name_in_file = rule.attribute_name or attr_key
-            if is_flag and name_in_file in ("_FillValue", "missing_value"):
-                continue
             res.extend(
                 check_attribute_suite(
                     ds=ds,

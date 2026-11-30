@@ -491,6 +491,17 @@ class Cmip6PlusProjectCheck(WCRPBaseCheck):
             return res
 
         vcfg = self.config.variable
+        # Registry metadata, when a variable rule needs it; it also selects
+        # the rules for CF flag variables if the registry records flags.
+        expected_term = None
+        if self._variable_registry_owns():
+            expected_term, vr_r = self._get_expected_from_registry(ds, sev_default)
+            res.extend(vr_r)
+        # CF flag variables (e.g. basin) get their own type and fill value
+        # rules; see WCRPBaseCheck._main_variable_rules.
+        type_rule, attribute_rules = self._main_variable_rules(
+            ds, geo, expected_term
+        )
 
         # existence
         if vcfg.existence:
@@ -498,9 +509,9 @@ class Cmip6PlusProjectCheck(WCRPBaseCheck):
             res.extend(check_variable_existence(ds, geo, sev))
 
         # type
-        if vcfg.type:
-            sev = self.get_severity(vcfg.type.severity)
-            allowed = configured_data_types(vcfg.type.data_type)
+        if type_rule:
+            sev = self.get_severity(type_rule.severity)
+            allowed = configured_data_types(type_rule.data_type)
             if allowed:
                 res.extend(
                     check_variable_type(ds, geo, allowed_types=allowed, severity=sev)
@@ -519,15 +530,8 @@ class Cmip6PlusProjectCheck(WCRPBaseCheck):
             sev = self.get_severity(shape_rule.severity)
             res.extend(check_variable_shape(ds, geo, severity=sev))
 
-        # attributes (registry if needed)
-        expected_term = None
-        if vcfg.attributes and any(
-            r.cv_source_term_key for r in vcfg.attributes.values()
-        ):
-            expected_term, vr_r = self._get_expected_from_registry(ds, sev_default)
-            res.extend(vr_r)
-
-        for attr_key, rule in vcfg.attributes.items():
+        # attributes
+        for attr_key, rule in attribute_rules.items():
             if rule.cv_source_term_key and expected_term is None:
                 continue
             sev = self.get_severity(rule.severity)
@@ -788,7 +792,13 @@ class Cmip6PlusProjectCheck(WCRPBaseCheck):
         # TOML-listed coords present in dataset
         toml_present = {n for n in rule_by_nc.keys() if n in ds.variables}
 
-        coord_set = sorted(cf_coords | cf_aux | toml_present | required_names)
+        # The main data variable is never one of its own coordinates, even if
+        # it is named like a configured coordinate (e.g. the Ofx.basin flag
+        # variable vs. the character basin axis of hfbasin & co.).
+        main_variable = self._expected_data_variable_name(ds)
+        coord_set = sorted(
+            (cf_coords | cf_aux | toml_present | required_names) - {main_variable}
+        )
 
         # ---------------- Global dimension checks ----------------
         if getattr(coords_cfg, "dimensions", None):
