@@ -19,7 +19,8 @@ authors = [
 maintainers = [{name = "Ayoub Nachite", email = "anachite@ipsl.fr"}]
 requires-python = ">=3.10"
 dependencies = [
-  "compliance-checker>=5.1.2",
+  "compliance-checker==6.1.0",  # see also plugins/cc_patches.toml
+  "packaging",
   "netCDF4",
   "cftime",
   "toml",
@@ -28,7 +29,7 @@ dependencies = [
   "pyfive >= 1.3.0",
   "pydantic>=2.12.5",
 ]
-version = "2.4.0b3"
+version = "2.4.0"
 
 [project.optional-dependencies]
 test = [

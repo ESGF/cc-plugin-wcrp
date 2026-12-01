@@ -16,7 +16,6 @@ from checks.coordinate_checks.model import Catalog
 from checks.coordinate_checks.ordinary import validate_ordinary
 from checks.coordinate_checks.utils import coordinate_type
 from checks.coordinate_checks.validation import Findings
-from checks.utils import severity_ordered
 
 
 _REGISTRY_FAMILIES = (
@@ -170,7 +169,7 @@ def coordinate_metadata_setup_result(
 
 
 def missing_configured_coordinate_result(name, rule, get_severity):
-    """Route a missing coordinate to its highest-severity enabled consumer."""
+    """Route a missing coordinate to its first enabled consumer."""
     candidates = []
     if rule.monotonicity is not None:
         candidates.append(
@@ -183,10 +182,6 @@ def missing_configured_coordinate_result(name, rule, get_severity):
         candidates.append((rule.squareness, "[TIME001] Check Time Squareness "))
     if rule.coverage is not None:
         candidates.append((rule.coverage, "[TIME002] Time bounds"))
-    if rule.calendar_recommendation is not None:
-        candidates.append(
-            (rule.calendar_recommendation, "[TIME003a] Calendar for time coordinate")
-        )
     candidates.extend(
         (
             attribute_rule,
@@ -197,12 +192,13 @@ def missing_configured_coordinate_result(name, rule, get_severity):
         )
         for key, attribute_rule in sorted(rule.attributes.items())
     )
+    if rule.calendar_recommendation is not None:
+        candidates.append(
+            (rule.calendar_recommendation, "[TIME003a] Calendar for time coordinate")
+        )
     if not candidates:
         return []
-    selected, label = severity_ordered(
-        candidates,
-        severity=lambda candidate: get_severity(candidate[0].severity, "HIGH"),
-    )[0]
+    selected, label = candidates[0]
     ctx = TestCtx(get_severity(selected.severity, "HIGH"), label)
     ctx.add_failure(
         f"Coordinate variable '{name}' is missing, so this configured check "
@@ -215,6 +211,24 @@ from checks.coordinate_checks.vertical import validate_model_level
 def _data_variable(ds, catalog):
     name = catalog.data_variable_name
     return ds.variables.get(name) if name else None
+
+
+def _formula_horizontal_dimensions(catalog, horizontal_dimensions):
+    """Dimensions replacing the generic horizontal coordinates (longitude,
+    latitude) in formula-term definitions, e.g. ps(time, latitude, longitude).
+
+    These are the data variable's horizontal grid dimensions, or its site
+    dimension for station data such as ``cl(time, site, lev)``, where the grid
+    check resolves no latitude/longitude grid dimensions.
+    """
+    if horizontal_dimensions is None:
+        return None
+    sites = [
+        str(catalog.data_coordinates[identifier].get("out_name") or identifier)
+        for identifier in catalog.coordinate_ids
+        if coordinate_type(catalog.data_coordinates[identifier]) == "site"
+    ]
+    return [*horizontal_dimensions, *sites]
 
 
 def _check_dimension_order(findings, data_var, catalog, horizontal_dimensions):
@@ -278,10 +292,12 @@ def check_coordinate_catalog(
     nominal_resolution_policy=None,
     nominal_resolution_presence_delegated=True,
     grid_region_presence_delegated=True,
+    unit_exponent_policy=None,
 ):
     """Validate all coordinate IDs required by one known branded variable."""
     findings = Findings(
         severities,
+        unit_exponent_policy=unit_exponent_policy,
         bounds_dimension_name=bounds_dimension_name,
         vertices_dimension_name=vertices_dimension_name,
         climatology_bounds_name=climatology_bounds_name,
@@ -356,6 +372,8 @@ def check_coordinate_catalog(
         ds,
         registered_grid_metadata,
         attribute_presence_delegated=grid_region_presence_delegated,
+        catalog=catalog,
+        grid_topology_config=grid_topology_config,
     )
     check_grid_label_recommendation(
         findings,
@@ -381,6 +399,9 @@ def check_coordinate_catalog(
         nominal_resolution_policy,
         attribute_presence_delegated=nominal_resolution_presence_delegated,
     )
+    formula_horizontal_dimensions = _formula_horizontal_dimensions(
+        catalog, horizontal_dimensions
+    )
     for identifier in catalog.coordinate_ids:
         entry = catalog.data_coordinates[identifier]
         kind = coordinate_type(entry)
@@ -390,7 +411,7 @@ def check_coordinate_catalog(
                 ds,
                 catalog,
                 identifier,
-                horizontal_dimensions,
+                formula_horizontal_dimensions,
                 check_direct_physical_values=check_direct_physical_values,
                 check_formula_derived_profile=check_formula_derived_profile,
                 attributes_allowed_when_unset=attributes_allowed_when_unset,
@@ -408,6 +429,7 @@ def check_coordinate_catalog(
                 f"coordinate_type={kind!r}, so its configured dependent "
                 "coordinate checks could not be evaluated.",
                 issue=("unsupported_coordinate_type", identifier, kind),
+                include_default_fallbacks=False,
             )
 
     _check_dimension_order(findings, data_var, catalog, horizontal_dimensions)

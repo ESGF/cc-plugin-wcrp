@@ -92,6 +92,25 @@ value_type = "float"
 is_required = true
 constant = 1.0e20
 
+# Flag attributes of registered flag variables (e.g. basin). Registry-backed
+# rules are only required when the known_branded_variable defines a value, so
+# they apply to registered flag variables only; a file defining them for a
+# variable whose registry entry does not is reported by ATTR004.
+[variable.attributes.flag_values]
+# Checks ATTR001 ATTR002 ATTR004
+severity = "H"
+value_type = "data"
+is_required = true
+cv_source_term_key = "flag_values"
+expected_term_comparison = "ordered_list"
+
+[variable.attributes.flag_meanings]
+# Checks ATTR001 ATTR002 ATTR003 ATTR004
+severity = "H"
+value_type = "str"
+is_required = true
+cv_source_term_key = "flag_meanings"
+expected_term_comparison = "ordered_list"
 
 [variable.attributes.scale_factor]
 # Checks ATTR001 ATTR002 ATTR003 ATTR004
@@ -119,3 +138,29 @@ severity = "H"
 value_type = "str"
 is_required = false
 as_variable = true
+
+# CF flag variables (flag_values / flag_meanings, e.g. basin) are integer.
+# These rules replace [variable.type] and the attribute rules of the same key
+# above for flag variables. CMOR writes int32; any integer type that can
+# store the required fill value -999 is accepted (not int8 or unsigned types).
+[variable.flag_type]
+# Checks VAR005
+severity = "H"
+data_type = ["int16", "int32", "int64"]
+
+# -999 is the int_missing_value of the CMIP7 CMOR table headers.
+# value_type "data": the attribute must have the variable's type (CF type "D").
+[variable.flag_attributes.fill_value]
+# Checks ATTR001 ATTR002 ATTR003 ATTR004
+severity = "H"
+attribute_name = "_FillValue"
+value_type = "data"
+is_required = true
+constant = -999
+
+[variable.flag_attributes.missing_value]
+# Checks ATTR001 ATTR002 ATTR003 ATTR004
+severity = "H"
+value_type = "data"
+is_required = true
+constant = -999

@@ -1,3 +1,5 @@
+[variable_id_to_branded_variable]
+
 "ACmon.flashrate" = "flashrate_tavg-u-hxy-u"
 "ACmonZ.oxloss" = "oxloss_tavg-p39-hy-u"
 "ACmonZ.oxprod" = "oxprod_tavg-p39-hy-u"
