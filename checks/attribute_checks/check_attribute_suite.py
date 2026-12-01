@@ -7,6 +7,7 @@ from typing import Any, Iterable, Optional
 
 import numpy as np
 from compliance_checker.base import TestCtx
+from checks.units import normalize_unit_exponents, exponent_spelling_severity, exponent_spelling_message
 
 _UNRESTRICTED_CELL_MEASURES = {"--MODEL", "--OPT", "--UGRID"}
 
@@ -83,6 +84,26 @@ def _expected_term_options(value: Any) -> list[str]:
     return [option] if option else []
 
 
+def _ordered_items(value: Any) -> list[Any]:
+    """Items of a list-valued attribute or registry value, in order.
+
+    Strings are split into blank separated words (e.g. ``flag_meanings``),
+    numeric arrays into their elements (e.g. ``flag_values``).
+    """
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    if isinstance(value, str):
+        return value.split()
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return np.atleast_1d(value).ravel().tolist()
+
+
+def _ordered_items_equal(actual: Any, expected: Any) -> bool:
+    """Element-wise equality in order; "0" (word) never equals 0 (number)."""
+    return _ordered_items(actual) == _ordered_items(expected)
+
+
 def _has_unrestricted_cell_measures(
     expected_term: Any,
     key: Optional[str],
@@ -129,6 +150,7 @@ def check_attribute_suite(
     attribute_nc_name: Optional[str] = None,
     # Optional label prefix for nicer report grouping
     context: Optional[str] = None,
+    unit_exponent_policy=None,
 ):
     """
     Attribute suite checks.
@@ -299,7 +321,25 @@ def check_attribute_suite(
         }
         expected = type_map.get(vt)
 
-        if expected is None:
+        if vt == "data":
+            # CF Appendix A type "D": the attribute has the variable's type.
+            var_dtype = getattr(obj, "dtype", None) if var_name else None
+            attr_dtype = getattr(attr_value, "dtype", None)
+            if var_dtype is None:
+                type_ctx.add_failure("value_type 'data' requires a variable attribute.")
+            elif attr_dtype is not None and np.dtype(attr_dtype) == np.dtype(var_dtype):
+                type_ctx.add_pass()
+            else:
+                got = (
+                    np.dtype(attr_dtype).name
+                    if attr_dtype is not None
+                    else type(attr_value).__name__
+                )
+                type_ctx.add_failure(
+                    f"Type mismatch: expected the variable's type "
+                    f"'{np.dtype(var_dtype).name}', got '{got}'."
+                )
+        elif expected is None:
             type_ctx.add_failure(f"Unsupported value_type '{value_type}'.")
         else:
             val_for_type = _to_list(attr_value) if vt == "str_array" else attr_value
@@ -465,6 +505,15 @@ def check_attribute_suite(
                     f"the selected CV entry does not define a value for "
                     f"'{cv_source_term_key}'."
                 )
+            elif expected_term_comparison == "ordered_list":
+                if _ordered_items_equal(attr_value, expected_val):
+                    ctx.add_pass()
+                else:
+                    ctx.add_failure(
+                        f"Expected {_ordered_items(attr_value)!r} to equal "
+                        f"{_ordered_items(expected_val)!r} element by element and "
+                        f"in order, from registry key '{cv_source_term_key}'."
+                    )
             else:
                 actual = str(attr_value).strip()
                 expected_options = _expected_term_options(expected_val)
@@ -473,6 +522,15 @@ def check_attribute_suite(
                     if expected_term_comparison == "equal"
                     else any(expected in actual for expected in expected_options)
                 )
+                exception_severity = exponent_spelling_severity(unit_exponent_policy)
+                if not matches and attribute_name == "units" and expected_term_comparison == "equal" and exception_severity is not None:
+                    equivalent = next((value for value in expected_options
+                        if normalize_unit_exponents(actual) == normalize_unit_exponents(value)), None)
+                    if equivalent is not None:
+                        spelling = TestCtx(exception_severity, f"[ATTR004] {label} exponent spelling")
+                        spelling.add_failure(exponent_spelling_message(attr_value, equivalent))
+                        results.append(spelling.to_result())
+                        matches = True
                 if matches:
                     ctx.add_pass()
                 else:

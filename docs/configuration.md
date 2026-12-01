@@ -92,6 +92,8 @@ This file typically contains:
 - `variable.type` 
 - `variable.dimensions` 
 - `[variable.attributes.<attr_name>]`: variable-level attributes (`units`, `standard_name`, `cell_methods`, etc.)
+- `variable.flag_type` and `[variable.flag_attributes.<attr_name>]` (optional): rules for flag variables such as `basin` (integer data with `flag_values` / `flag_meanings`). For flag variables, `flag_type` replaces `variable.type`, and each `flag_attributes` rule replaces the `attributes` rule of the same key (e.g. integer `_FillValue` / `missing_value` = -999 instead of float 1e20).
+  Whether the main variable is a flag variable is decided by the variable registry when it records `flag_values` / `flag_meanings` (CMIP7): a registered flag variable gets the flag rules even if the file lacks the flag attributes, and a variable registered without them does not get the flag rules even if the file adds them. Otherwise (CMIP6, CMIP6Plus, C3S-CMIP6, or when the registry lookup fails) the file's `flag_values` / `flag_meanings` decide. The CORDEX-CMIP6 plugin does not evaluate these sections.
 
 ---
 
@@ -181,10 +183,11 @@ Most checks in `global_attributes.toml`, `geophysical_variable.toml`, and `coord
 - `value_type` (str)
   Type expected for the attribute value.
   Typical values used in this project:
-  	- `str` — string
-  	- `int` — integer
-  	- `float` — float
-  	- `str_array` — list of strings (space-separated string or actual array depending on the file)
+  - `str` — string
+  - `int` — integer
+  - `float` — float
+  - `str_array` — list of strings (space-separated string or actual array depending on the file)
+  - `data` — same netCDF type as the variable the attribute is attached to (CF Appendix A type "D", e.g. `_FillValue`, `missing_value`, `flag_values`)
 
 ### ATTR004: value validation rules (exclusive)
 
@@ -228,6 +231,13 @@ The only allowed combination is `cv_source_collection` **with** `cv_source_colle
   Example (geophysical variable only):
 
       `cv_source_term_key = "cf_units"`
+
+  A rule with `is_required = true` is only required when the selected registry record defines a value for the key; if the file defines the attribute although the record does not, ATTR004 reports it.
+
+  `expected_term_comparison` (optional) selects how the value is compared:
+  - `equal` (default) — the value equals the registry value, or one of its values;
+  - `contains` — the value contains the registry value, or one of its values;
+  - `ordered_list` — element by element and in order, e.g. a numeric `flag_values` array or the blank separated words of `flag_meanings` against a registry list.
 
 ### Quick examples
 

@@ -189,31 +189,53 @@ def test_registry_lookup_failure_is_reported_once_and_dependents_skip(
     assert any(result.name.startswith("[TIME003a]") for result in results)
 
 
-def test_flag_main_variable_skips_only_float_specific_rules(
-    tmp_path, monkeypatch
-):
-    checker = Cmip7ProjectCheck()
+_FLAG_RULE_CHECKERS = [
+    Cmip7ProjectCheck,
+    Cmip6ProjectCheck,
+    Cmip6PlusProjectCheck,
+    C3SCmip6ProjectCheck,
+]
+
+
+_BASIN_RECORD = SimpleNamespace(
+    flag_values=[0, 1], flag_meanings=["atlantic_ocean", "pacific_ocean"]
+)
+_NON_FLAG_RECORD = SimpleNamespace(flag_values=None, flag_meanings=None)
+
+
+def _record_main_variable_rules(checker_class, monkeypatch, record=_BASIN_RECORD):
+    """Record the type and attribute rules check_Geophysical_Variable applies."""
+    checker = checker_class()
     checker._load_split_config()
-    checked_attributes = []
+    module = checker_class.__module__
+    checked_attributes = {}
     type_checks = []
-    monkeypatch.setattr(
-        "plugins.cmip7.cmip7.get_geophysical_variables", lambda _ds: []
-    )
+    monkeypatch.setattr(f"{module}.get_geophysical_variables", lambda _ds: [], raising=False)
     monkeypatch.setattr(
         checker,
         "_get_expected_from_registry",
-        lambda *_args: (SimpleNamespace(), []),
+        lambda *_args: (record, []),
     )
     monkeypatch.setattr(
-        "plugins.cmip7.cmip7.check_variable_type",
-        lambda *_args, **_kwargs: type_checks.append(True) or [],
+        f"{module}.check_variable_type",
+        lambda *_args, **kwargs: type_checks.append(kwargs["allowed_types"]) or [],
     )
     monkeypatch.setattr(
-        "plugins.cmip7.cmip7.check_attribute_suite",
-        lambda *_args, **kwargs: checked_attributes.append(
-            kwargs["attribute_name"]
+        f"{module}.check_attribute_suite",
+        lambda *_args, **kwargs: checked_attributes.setdefault(
+            kwargs["attribute_name"], kwargs
         )
-        or [],
+        and [],
+    )
+    return checker, type_checks, checked_attributes
+
+
+@pytest.mark.parametrize("checker_class", _FLAG_RULE_CHECKERS)
+def test_flag_main_variable_uses_integer_flag_rules(
+    tmp_path, monkeypatch, checker_class
+):
+    checker, type_checks, checked_attributes = _record_main_variable_rules(
+        checker_class, monkeypatch
     )
 
     with Dataset(tmp_path / "basin.nc", "w") as dataset:
@@ -224,11 +246,62 @@ def test_flag_main_variable_skips_only_float_specific_rules(
         variable.flag_meanings = "atlantic_ocean pacific_ocean"
         checker.check_Geophysical_Variable(dataset)
 
-    assert type_checks == []
-    assert "_FillValue" not in checked_attributes
-    assert "missing_value" not in checked_attributes
+    # The flag type rule replaces the float type rule, and the integer flag
+    # rules replace the float _FillValue / missing_value rules.
+    assert type_checks == [["int16", "int32", "int64"]]
+    for name in ("_FillValue", "missing_value"):
+        assert checked_attributes[name]["value_type"] == "data"
+        assert checked_attributes[name]["constant"] == -999
     assert "long_name" in checked_attributes
     assert "standard_name" in checked_attributes
+
+
+@pytest.mark.parametrize(
+    "checker_class, expected_type",
+    [
+        # The CMIP7 registry records flag metadata and decides.
+        (Cmip7ProjectCheck, ["real", "double"]),
+        # Legacy: the CMIP6-family registry has no flag metadata, so the
+        # file's flag attributes decide.
+        (Cmip6ProjectCheck, ["int16", "int32", "int64"]),
+        (Cmip6PlusProjectCheck, ["int16", "int32", "int64"]),
+        (C3SCmip6ProjectCheck, ["int16", "int32", "int64"]),
+    ],
+)
+def test_flag_attributes_in_file_without_registry_flags(
+    tmp_path, monkeypatch, checker_class, expected_type
+):
+    checker, type_checks, _checked_attributes = _record_main_variable_rules(
+        checker_class, monkeypatch, record=_NON_FLAG_RECORD
+    )
+
+    with Dataset(tmp_path / "basin.nc", "w") as dataset:
+        dataset.variable_id = "basin"
+        dataset.createDimension("basin", 2)
+        variable = dataset.createVariable("basin", "i4", ("basin",))
+        variable.flag_values = [0, 1]
+        variable.flag_meanings = "atlantic_ocean pacific_ocean"
+        checker.check_Geophysical_Variable(dataset)
+
+    assert type_checks == [expected_type]
+
+
+@pytest.mark.parametrize("checker_class", _FLAG_RULE_CHECKERS)
+def test_non_flag_main_variable_keeps_float_rules(
+    tmp_path, monkeypatch, checker_class
+):
+    checker, type_checks, checked_attributes = _record_main_variable_rules(
+        checker_class, monkeypatch, record=_NON_FLAG_RECORD
+    )
+
+    with Dataset(tmp_path / "tas.nc", "w") as dataset:
+        dataset.variable_id = "tas"
+        dataset.createVariable("tas", "f4", ())
+        checker.check_Geophysical_Variable(dataset)
+
+    assert type_checks == [["real", "double"]]
+    for name in ("_FillValue", "missing_value"):
+        assert checked_attributes[name]["value_type"] == "float"
 
 
 def test_missing_main_variable_stops_registry_backed_variable_checks(
