@@ -210,7 +210,7 @@ def test_climatology_reports_non_midpoint_time(tmp_path):
         climatology=True,
     ) as dataset:
         found = messages(check_time_squareness(dataset, climatology_type="monthly_climatology"))
-    assert any("midpoint of its monthly climatology interval" in message for message in found)
+    assert any("not representative of its monthly climatology interval" in message for message in found)
 
 
 def test_time001_reports_count_numeric_and_decoded_first_incident(tmp_path):

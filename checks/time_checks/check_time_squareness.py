@@ -313,18 +313,45 @@ def _check_declared_bounds_midpoints(
         )
         units = time_var.units
         calendar = getattr(time_var, "calendar", "standard")
-        if bad.size == 1:
+        if climatology_type == "monthly_climatology":
+            agreement = "its" if bad.size == 1 else "their"
+            verb = "is" if bad.size == 1 else "are"
+            summary = (
+                f"{bad.size} time value{'s' if bad.size != 1 else ''} {verb} not "
+                f"representative of {agreement} monthly climatology "
+                f"interval{'s' if bad.size != 1 else ''}"
+            )
+        elif bad.size == 1:
             summary = f"1 time value does not match the midpoint of its {kind} interval"
         else:
             summary = (
                 f"{bad.size} time values do not match the midpoints of their "
                 f"{kind} intervals"
             )
+        detail = ""
+        policy = ""
+        if climatology_type == "monthly_climatology":
+            detail = " " + _monthly_climatology_mismatch_detail(
+                actual[index], expected[index], bounds[index], units, calendar
+            )
+            policy = (
+                " A monthly climatology time value must represent the "
+                "contributing month. It may be the midpoint of that month in "
+                "a representative year, or the midpoint between the "
+                "climatology-bound endpoints if that value remains in the "
+                "represented month."
+            )
+        else:
+            detail = (
+                " The expected midpoint is "
+                f"{format_time_value(expected[index], units=units, calendar=calendar, decimals=NDECIMALS)}."
+            )
         ctx.add_failure(
             f"{summary}. First incident at index {index}: "
-            f"the file contains {format_time_value(actual[index], units=units, calendar=calendar, decimals=NDECIMALS)}. "
-            f"The expected midpoint is {format_time_value(expected[index], units=units, calendar=calendar, decimals=NDECIMALS)}. "
-            f"The declared {kind} interval is {format_time_interval(bounds[index], units=units, calendar=calendar, decimals=NDECIMALS)}."
+            f"the file contains {format_time_value(actual[index], units=units, calendar=calendar, decimals=NDECIMALS)}."
+            f"{detail} The declared {kind} interval is "
+            f"{format_time_interval(bounds[index], units=units, calendar=calendar, decimals=NDECIMALS)}."
+            f"{policy}"
         )
     return True, bounds
 
@@ -400,6 +427,36 @@ def _monthly_envelope_midpoint_matches(actual, bounds, units, calendar):
             continue
         result[index] = month == required_month
     return result
+
+
+def _monthly_climatology_mismatch_detail(
+    actual, expected, bounds, units, calendar
+):
+    """Explain which month a rejected monthly climatology value represents."""
+    try:
+        actual_date = cftime.num2date(actual, units=units, calendar=calendar)
+        lower_date = cftime.num2date(bounds[0], units=units, calendar=calendar)
+        endpoint_midpoint = float(np.mean(bounds))
+    except (ValueError, OverflowError, TypeError):
+        return ""
+
+    represented_month = lower_date.strftime("%B")
+    details = []
+    if (
+        _round(np.asarray([actual]), NDECIMALS)[0]
+        == _round(np.asarray([endpoint_midpoint]), NDECIMALS)[0]
+        and actual_date.month != lower_date.month
+    ):
+        details.append(
+            "This is the midpoint between the climatology-bound endpoints, "
+            f"but it falls in {actual_date.strftime('%B')} while the interval "
+            f"represents {represented_month}."
+        )
+    details.append(
+        f"One valid representative {represented_month} midpoint in the stored "
+        f"timestamp's year is {format_time_value(expected, units=units, calendar=calendar, decimals=NDECIMALS)}."
+    )
+    return " ".join(details)
 
 
 def _contributing_midpoints(actual, bounds, units, calendar, kind):

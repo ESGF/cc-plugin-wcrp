@@ -39,9 +39,15 @@ def test_bad_interval_does_not_hide_other_midpoints(tmp_path, kind, problem):
             ds, expected_is_climatology=True, climatology_type=kind,
         ))
         assert any("missing or non-finite" in m or "could not be interpreted" in m for m in found)
-        midpoint = next(m for m in found if "does not match the midpoint" in m)
+        mismatch_text = (
+            "not representative" if kind == "monthly_climatology"
+            else "does not match the midpoint"
+        )
+        midpoint = next(m for m in found if mismatch_text in m)
         assert "1 time value" in midpoint and "index 1:" in midpoint
         assert "decoded:" in midpoint
+        if kind == "daily_cycle":
+            assert "The expected midpoint is" in midpoint
 
 
 def test_daily_cycle_preserves_indices_after_missing_interval(tmp_path):
@@ -300,7 +306,11 @@ def test_monthly_climatology_rejects_envelope_midpoint_in_wrong_month(
                 climatology_type="monthly_climatology",
             )
         )
-        assert any("does not match the midpoint" in message for message in found)
+        message = next(message for message in found if "not representative" in message)
+        assert "midpoint between the climatology-bound endpoints" in message
+        assert "falls in July while the interval represents January" in message
+        assert "One valid representative January midpoint" in message
+        assert "must represent the contributing month" in message
 
 
 @pytest.mark.parametrize("calendar", CALENDARS)
