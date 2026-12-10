@@ -720,7 +720,7 @@
 <h1 id="overview-installation">Overview &amp; Installation</h1>
 <h2 id="scientific-context">🌍 Scientific Context</h2>
 <p>The <strong>WCRP projects</strong> (such as CMIP6, CORDEX, CORDEX-CMIP6) produce large volumes of NetCDF files.<br />
-The <strong>cc-plugin-wcrp</strong>  provides plugins that call automated <strong>quality and consistency checks</strong> to verify compliance with WCRP Projects standards , including DRS structure, controlled vocabulary (CV), attributes, and temporal continuity.</p>
+The <strong>cc-plugin-wcrp</strong> provides automated quality and consistency checks for WCRP project specifications, including DRS structure, controlled vocabularies, attributes and single-file time axes. Inter-file continuity is handled by esgf-qa.</p>
 <h2 id="architecture-overview">⚙️ Architecture Overview</h2>
 <table>
 <thead>
@@ -739,17 +739,17 @@ The <strong>cc-plugin-wcrp</strong>  provides plugins that call automated <stron
 <tr>
 <td><strong>Plugin Package</strong></td>
 <td><code>cc-plugin-wcrp</code></td>
-<td>Adds project-specific checks for CMIP6, CORDEX, and CORDEX-CMIP6</td>
+<td>Adds project-specific checks, including CMIP6, CMIP7 and CORDEX-CMIP6</td>
 </tr>
 <tr>
 <td><strong>Controlled Vocabulary</strong></td>
-<td><a href="https://github.com/ESGF/esgvoc">esgvoc</a></td>
-<td>Supplies the CV (activity_id, source_id, etc.)</td>
+<td><a href="https://github.com/ESGF/esgf-vocab">ESGVoc</a></td>
+<td>Supplies project specifications, variable and coordinate metadata</td>
 </tr>
 <tr>
 <td><strong>Configuration</strong></td>
-<td><code>wcrp_config.toml</code></td>
-<td>Defines active checks, thresholds, and DRS rules</td>
+<td>Project split-TOML trees</td>
+<td>Define active checks, severities, mappings and project rules; Data and CF-patch configurations are separate</td>
 </tr>
 </tbody>
 </table>
@@ -758,15 +758,19 @@ The <strong>cc-plugin-wcrp</strong>  provides plugins that call automated <stron
 <strong>Dependencies</strong> (installed automatically):</p>
 <ul>
 <li><code>netCDF4</code></li>
-<li><code>cfchecker</code></li>
-<li><code>compliance-checker&gt;=5.1.2</code></li>
-<li><code>esgvoc</code></li>
+<li><code>compliance-checker==6.1.0</code> (pinned for the supplied CF runtime corrections)</li>
+<li><code>esgvoc&gt;=7.1.0</code></li>
 <li><code>cftime</code></li>
 <li><code>pooch</code></li>
+<li><code>toml</code></li>
+<li><code>packaging</code></li>
+<li><code>pyfive&gt;=1.3.0</code></li>
+<li><code>pydantic&gt;=2.12.5</code></li>
 </ul>
+<p>These requirements reflect the current <code>pyproject.toml</code>. The separate <code>cfchecker</code> package is not required: the CF suite used here comes from IOOS compliance-checker.</p>
 <h2 id="installation">🛠️ Installation</h2>
 <p><strong>Pip Installation</strong></p>
-<pre><code class="language-bash">pip install cc-plugin-wcrp
+<pre><code class="language-bash">python -m pip install --upgrade cc-plugin-wcrp
 </code></pre>
 <p><strong>Conda-forge Installation</strong></p>
 <p>To install from <a href="https://anaconda.org/conda-forge/cc-plugin-wcrp">conda-forge</a> in a new conda environment (for example, <code>cc-wcrp</code>):</p>
@@ -778,7 +782,7 @@ conda activate cc-wcrp
 <pre><code class="language-bash">pip install -e .
 </code></pre>
 <p><strong>Esgvoc Installation</strong></p>
-<p>If you have an old version of <code>esgvoc</code>, you should upgrade it using the same package manager.</p>
+<p>Upgrade ESGVoc using the same package manager, then update the project and universe vocabularies together. An installed ESGVoc package alone does not guarantee that its active project database is compatible.</p>
 <p>With pip:</p>
 <pre><code class="language-bash">pip install esgvoc --upgrade
 </code></pre>
@@ -791,10 +795,16 @@ conda activate cc-wcrp
 <p>for example for CMIP6 :</p>
 <pre><code class="language-bash">esgvoc use cmip6@latest universe@latest
 </code></pre>
-<p>The projects currently available  in both 'cc_plugin_wcrp' and 'esgvoc' are:</p>
+<p>The ESGVoc project IDs used by the project plugins are:</p>
 <pre><code class="language-bash">cmip6, cmip6plus, cmip7 and cordex-cmip6 
 
 </code></pre>
+<p>For CMIP7:</p>
+<pre><code class="language-bash">esgvoc use cmip7@latest universe@latest
+esgvoc version
+esgvoc status
+</code></pre>
+<p>Record the package versions and the active vocabulary versions with your results: <code>latest</code> can change between runs.</p>
 <h3 id="advanced-installing-pre-release-versions">Advanced: Installing pre-release versions</h3>
 <p>Beta and release candidate versions are available for testing upcoming changes before a stable release.</p>
 <p><strong>Using pip (PyPI)</strong></p>
@@ -818,24 +828,14 @@ conda activate cc-wcrp-beta
 <p>For <strong>cc-plugin-wcrp</strong> :</p>
 <pre><code class="language-bash">compliance-checker -l
 </code></pre>
-<p>Normally, you should have a list of all available plugins with the compliance checker, in addition to the wcrp_cmip6 and wcrp_cordex_cmip6 plugins</p>
+<p>The exact list also depends on other installed packages. The WCRP suites provided by this package are:</p>
 <pre><code class="language-bash">IOOS compliance checker available checker suites:
- - acdd:1.1
- - acdd:1.3
- - cc6:0.4.0
- - cf:1.10
- - cf:1.11
- - cf:1.6
- - cf:1.7
- - cf:1.8
- - cf:1.9
- - ioos:0.1
- - ioos:1.1
- - ioos:1.2
- - ioos_sos:0.1
- - mip:0.4.0
  - wcrp_cmip6:1.0
+ - wcrp_cmip6plus:1.0
+ - wcrp_c3scmip6:1.0
+ - wcrp_cmip7:1.0
  - wcrp_cordex_cmip6:1.0
+ - wcrp_data:1.0
 </code></pre>
 <p>For <strong>esgvoc</strong> :</p>
 <pre><code class="language-bash">esgvoc --help

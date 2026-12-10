@@ -605,24 +605,23 @@
 </ul>
 <p><strong>Example snippet (terminal):</strong></p>
 <p align="center">
-  <a href="https://raw.githubusercontent.com/ESGF/esgf-qc/Ipsl-Develop/docs/img/Capture1.png" target="_blank">
-    <img src="https://raw.githubusercontent.com/ESGF/esgf-qc/Ipsl-Develop/docs/img/Capture1.png" width="900" alt="Text report example">
+  <a href="../img/Capture1.png" target="_blank">
+    <img src="../img/Capture1.png" width="900" alt="Text report example">
   </a>
 </p>
 
 <h2 id="2-json-formats-f-json-f-json_new">2. JSON formats (<code>-f json</code>, <code>-f json_new</code>)</h2>
-<p><strong>Contains every check</strong> (PASS or FAIL) with its details and adds two global counters:</p>
+<p>Contains retained results (PASS or FAIL) with their details and two point counters. In compliance-checker 6.1.0, root result groups below the selected criteria threshold are omitted:</p>
 <ul>
-<li><code>scored_points</code> = Σ(passed_assertions × weight)</li>
-<li><code>possible_points</code> = Σ(total_assertions × weight)<ul>
-<li><strong>Weights</strong>: High = 3, Medium = 2, Low = 1.</li>
-</ul>
-</li>
+<li><code>scored_points</code>: sum of the retained groups' passed points.</li>
+<li><code>possible_points</code>: sum of the retained groups' possible points.</li>
+<li>Priority values are High = 3, Medium = 2, Low = 1. The JSON aggregation does not multiply each group's points by that priority.</li>
 </ul>
 <p><strong>Severity lists:</strong></p>
 <ul>
-<li><code>high_priorities</code>, <code>medium_priorities</code>, <code>low_priorities</code> → only the severities active for the chosen criteria.</li>
-<li><code>all_priorities</code> → shows all priorities related to the chosen criteria.</li>
+<li><code>high_priorities</code>, <code>medium_priorities</code>, <code>low_priorities</code> group the retained root results by priority, including successful results.</li>
+<li><code>all_priorities</code> contains retained groups and their nested results.</li>
+<li>Use <code>-c strict</code> when you need root results from all three priorities in the JSON report. Absence from a report with a lower decision threshold is not proof that a check was never executed.</li>
 </ul>
 <p><strong>Criteria effect (-c)</strong>:</p>
 <ul>
@@ -630,10 +629,12 @@
 <li><code>normal</code> (default): High + Medium count.</li>
 <li><code>lenient</code>: High only counts.</li>
 </ul>
+<p>WCRP text headings are <strong>Mandatory</strong> (3), <strong>Warning</strong> (2) and <strong>Optional</strong> (1). Severity comes from the check configuration and can vary within a result family. Result IDs such as DATA006 do not by themselves define the decision threshold or indicate an execution crash.</p>
+<p>These are compliance-checker file reports. The dataset summaries, continuity findings and consolidated HTML produced by esgf-qa are a separate reporting layer.</p>
 <p><strong>Example snippet (terminal):</strong></p>
 <p align="center">
-  <a href="https://raw.githubusercontent.com/ESGF/esgf-qc/Ipsl-Develop/docs/img/Capture2.png" target="_blank">
-    <img src="https://raw.githubusercontent.com/ESGF/esgf-qc/Ipsl-Develop/docs/img/Capture2.png" width="900" alt="Text report example">
+  <a href="../img/Capture2.png" target="_blank">
+    <img src="../img/Capture2.png" width="900" alt="JSON report example">
   </a>
 </p>
 

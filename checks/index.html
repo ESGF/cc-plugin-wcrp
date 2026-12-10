@@ -390,10 +390,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#dimension-checks" class="md-nav__link">
+  <a href="#file-and-drs-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📏 Dimension Checks
+        File and DRS checks
       
     </span>
   </a>
@@ -401,10 +401,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#variable-checks" class="md-nav__link">
+  <a href="#attribute-and-consistency-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📊 Variable Checks
+        Attribute and consistency checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variables-and-dimensions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variables and dimensions
       
     </span>
   </a>
@@ -415,7 +426,7 @@
   <a href="#time-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ⏱️ Time Checks
+        Time checks
       
     </span>
   </a>
@@ -423,10 +434,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#attribute-checks" class="md-nav__link">
+  <a href="#catalogue-backed-coordinate-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🏷️ Attribute Checks
+        Catalogue-backed coordinate checks
       
     </span>
   </a>
@@ -434,10 +445,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#drs-path-consistency-checks" class="md-nav__link">
+  <a href="#cordex-cmip6-specific-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📁 DRS &amp; Path Consistency Checks
+        CORDEX-CMIP6-specific checks
       
     </span>
   </a>
@@ -445,32 +456,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-plausibility-checks" class="md-nav__link">
+  <a href="#data-plausibility-wcrp_data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧬 Data Plausibility Checks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#file-format-compression-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📦 File Format &amp; Compression Checks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#detailed-inventory" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Detailed Inventory
+        Data plausibility: wcrp_data
       
     </span>
   </a>
@@ -620,10 +609,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#dimension-checks" class="md-nav__link">
+  <a href="#file-and-drs-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📏 Dimension Checks
+        File and DRS checks
       
     </span>
   </a>
@@ -631,10 +620,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#variable-checks" class="md-nav__link">
+  <a href="#attribute-and-consistency-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📊 Variable Checks
+        Attribute and consistency checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#variables-and-dimensions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variables and dimensions
       
     </span>
   </a>
@@ -645,7 +645,7 @@
   <a href="#time-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ⏱️ Time Checks
+        Time checks
       
     </span>
   </a>
@@ -653,10 +653,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#attribute-checks" class="md-nav__link">
+  <a href="#catalogue-backed-coordinate-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🏷️ Attribute Checks
+        Catalogue-backed coordinate checks
       
     </span>
   </a>
@@ -664,10 +664,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#drs-path-consistency-checks" class="md-nav__link">
+  <a href="#cordex-cmip6-specific-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        📁 DRS &amp; Path Consistency Checks
+        CORDEX-CMIP6-specific checks
       
     </span>
   </a>
@@ -675,32 +675,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-plausibility-checks" class="md-nav__link">
+  <a href="#data-plausibility-wcrp_data" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🧬 Data Plausibility Checks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#file-format-compression-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        📦 File Format &amp; Compression Checks
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#detailed-inventory" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Detailed Inventory
+        Data plausibility: wcrp_data
       
     </span>
   </a>
@@ -727,202 +705,638 @@
   
 
 
-<h1 id="checks-overview">Checks Overview</h1>
-<p>cc_plugin-wcrp is built from many <strong>atomic checks</strong>, grouped by category. Eah plugin (e.g., <code>wcrp_cmip6</code>, <code>wcrp_cordex_cmip6</code>) just decides which ones to run; each category focuses on a specific aspect of file quality.</p>
-<hr />
-<h2 id="dimension-checks">📏 Dimension Checks</h2>
-<p>Ensure that all <strong>dimensions</strong> exist and match the variable shapes.<br />
-These checks confirm that:
-- Dimensions (e.g. <code>time</code>, <code>lat</code>, <code>lon</code>, <code>bnds</code>) are present.
-- Their sizes are <strong>positive</strong> and coherent with variable shapes.
-- Bounds variables (e.g. <code>time_bnds</code>) are consistent in size and order.</p>
-<h2 id="variable-checks">📊 Variable Checks</h2>
-<p>Ensure variables are present, their shape matches their dimensions, and (when bounds are declared) each value lies <strong>within its bounds</strong>.</p>
-<h2 id="time-checks">⏱️ Time Checks</h2>
-<p>Focus on the <code>time</code> axis: presence of bounds with the right shape, and consistency between the time axis and the filename’s time range.</p>
-<h2 id="attribute-checks">🏷️ Attribute Checks</h2>
-<p>Check that mandatory global and variable attributes are there, correctly typed/encoded, and their values are valid against regex patterns or controlled vocabularies.</p>
-<h2 id="drs-path-consistency-checks">📁 DRS &amp; Path Consistency Checks</h2>
-<p>Validate filenames and directory paths and compare with the netcdf file's attributes; verify consistency between attributes like <strong>frequency vs table_id</strong>, <code>experiment_id</code>, <code>institution</code>, <code>variant_label</code>, etc., against project rules/CVs.</p>
-<h2 id="data-plausibility-checks">🧬 Data Plausibility Checks</h2>
-<p>Perform <strong>data-level plausibility tests</strong> on numeric variables:</p>
+<h1 id="checks-overview">Checks overview</h1>
+<p>Project plugins validate file metadata, coordinates, time axes and archive conventions. The separate <code>wcrp_data</code> plugin checks numeric data values. Run the native CF suite alongside the project suite; see <a href="../cf_plugin/">CF checks</a>.</p>
+<p>The tables below describe the <strong>reference configurations shipped in this repository</strong>, not every helper available in the source code. Custom TOML configurations can change which checks run and their severity.</p>
 <ul>
-<li>Check NaN and infinite .  </li>
-<li>Check Constant .  </li>
-<li>Check Fill Value or Missing values filling.  </li>
-<li>Detect Physically impossible or statistically extreme outliers.  </li>
-<li>Check Chunk size.</li>
+<li><strong>✓</strong>: configured for this project; execution still depends on the relevant variable, attribute or dataset feature being present.</li>
+<li><strong>Optional</strong>: supported by the plugin, but not enabled in its reference configuration.</li>
+<li><strong>—</strong>: not used by this project's reference configuration. Similar requirements may be covered by another check family or by CF.</li>
 </ul>
-<h2 id="file-format-compression-checks">📦 File Format &amp; Compression Checks</h2>
-<p>These checks ensure that the <strong>NetCDF file format</strong> and <strong>compression options</strong> comply with project and ESGF recommendations.</p>
-<h2 id="detailed-inventory">Detailed Inventory</h2>
-<p>For the full list of checks (IDs, description) :</p>
+<p>The columns compare CMIP6, CMIP7 and CORDEX-CMIP6. The Data plugin has its own inventory below. An ID identifies a result family: a family can produce several findings, with different configured severities. CLI <code>-i</code> and <code>-s</code> select <strong>checker method names</strong>, not these IDs; see <a href="../usage/">Usage</a>.</p>
+<h2 id="file-and-drs-checks">File and DRS checks</h2>
 <table>
 <thead>
 <tr>
-<th>Category</th>
+<th>ID</th>
 <th>Check</th>
-<th>Check_id</th>
+<th>CMIP6</th>
+<th>CMIP7</th>
+<th>CORDEX-CMIP6</th>
+<th>Conditions / notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>File</td>
-<td>Validate filename pattern and tokens against CV</td>
 <td>FILE001</td>
+<td>Filename structure and vocabulary</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Project DRS and controlled vocabulary.</td>
 </tr>
 <tr>
-<td>File</td>
-<td>Check file format</td>
 <td>FILE002</td>
+<td>NetCDF container and data model</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Allowed data models are project-specific.</td>
 </tr>
 <tr>
-<td>File</td>
-<td>Check compression file settings</td>
 <td>FILE003</td>
+<td>Compression level and shuffle</td>
+<td>Optional</td>
+<td>Optional</td>
+<td>✓</td>
+<td>Controlled by <code>file.compression</code>.</td>
 </tr>
 <tr>
-<td>Attributes</td>
-<td>Check the existence of an attribute</td>
-<td>ATTR001</td>
+<td>FILE004a</td>
+<td>Consolidated internal metadata</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>HDF5 metadata inspection with pyfive.</td>
 </tr>
 <tr>
-<td>Attributes</td>
-<td>Check the type on an attribute</td>
-<td>ATTR002</td>
+<td>FILE004b</td>
+<td>Time-coordinate chunking</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Single chunk or contiguous storage, where a time coordinate exists.</td>
 </tr>
 <tr>
-<td>Attributes</td>
-<td>Check encoding (e.g., UTF-8) of an  attribute</td>
-<td>ATTR003</td>
+<td>FILE004c</td>
+<td>Time-bounds chunking</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Applies when the relevant bounds variable exists.</td>
 </tr>
 <tr>
-<td>Attributes</td>
-<td>Check the value of an attribute against CV or another constraint</td>
-<td>ATTR004</td>
+<td>FILE004d</td>
+<td>Main data-variable chunking</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Contiguous/single-chunk storage or configured size and frequency criteria.</td>
 </tr>
 <tr>
-<td>Attributes</td>
-<td>Check the constitency of filename tokens with global attributes</td>
-<td>ATTR005</td>
-</tr>
-<tr>
-<td>Attributes</td>
-<td>Check the consistency of attributes related to variant/member</td>
-<td>ATTR006</td>
-</tr>
-<tr>
-<td>Attributes</td>
-<td>Check the consistency of attributes related to experiment details</td>
-<td>ATTR007</td>
-</tr>
-<tr>
-<td>Attributes</td>
-<td>Check the consistency between table_id and frequency attributes</td>
-<td>ATTR008</td>
-</tr>
-<tr>
-<td>Attributes</td>
-<td>Check the consistency of attributes related to institution details</td>
-<td>ATTR009</td>
-</tr>
-<tr>
-<td>Attributes</td>
-<td>Check the consistency of attributes related to source details</td>
-<td>ATTR010</td>
-</tr>
-<tr>
-<td>Variables</td>
-<td>Dimensions count vs Variable Registry</td>
-<td>VAR000</td>
-</tr>
-<tr>
-<td>Variables</td>
-<td>Check the existence of variable</td>
-<td>VAR001</td>
-</tr>
-<tr>
-<td>Variables</td>
-<td>Check the shape aligns with corresponding dimension</td>
-<td>VAR002</td>
-</tr>
-<tr>
-<td>Variables</td>
-<td>Check the consistency of time axis coverage with time range from filename</td>
-<td>VAR003</td>
-</tr>
-<tr>
-<td>Variables</td>
-<td>Ensure each value lies within the range specified by corresponding boundary variable</td>
-<td>VAR004</td>
-</tr>
-<tr>
-<td>Variables</td>
-<td>Check the type of the variable</td>
-<td>VAR005</td>
-</tr>
-<tr>
-<td>Dimensions</td>
-<td>Check the existence of dimension</td>
-<td>DIM001</td>
-</tr>
-<tr>
-<td>Dimensions</td>
-<td>Check the value is a positive integer</td>
-<td>DIM002</td>
-</tr>
-<tr>
-<td>Dimensions</td>
-<td>Check dimension size</td>
-<td>DIM003</td>
-</tr>
-<tr>
-<td>Directory</td>
-<td>Check consistency of directory structure tokens with global attributes</td>
 <td>PATH001</td>
+<td>Directory tokens vs global attributes</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Requires a path matching the project archive structure.</td>
 </tr>
 <tr>
-<td>Directory</td>
-<td>Check consistency of directory structure tokens with filename tokens</td>
 <td>PATH002</td>
+<td>Directory tokens vs filename tokens</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Requires a project archive path.</td>
 </tr>
 <tr>
-<td>Directory</td>
-<td>alidate directory structure tokens and pattern against CV</td>
 <td>PATH003</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>Check for NaN/Inf values in variable</td>
-<td>DATA001</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>FillValue/MissingValue plausibility for variable</td>
-<td>DATA002</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>Constant field detection for variable</td>
-<td>DATA003</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>Check pysically impossible outlier</td>
-<td>DATA004</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>Check spatial statistical outliers</td>
-<td>DATA005</td>
-</tr>
-<tr>
-<td>Data</td>
-<td>Chunk size Check</td>
-<td>DATA006</td>
+<td>Directory structure and vocabulary</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>ESGVoc-backed directory validation.</td>
 </tr>
 </tbody>
 </table>
+<p>Internal packing checks have separate metadata, time and data configuration sections. A fixed field has no time coordinate to inspect, but metadata and data packing can still be checked. These checks are distinct from <code>DATA009</code> in the Data plugin.</p>
+<h2 id="attribute-and-consistency-checks">Attribute and consistency checks</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Check</th>
+<th>CMIP6</th>
+<th>CMIP7</th>
+<th>CORDEX-CMIP6</th>
+<th>Conditions / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ATTR001</td>
+<td>Attribute existence</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Includes conditional requirements and registry-defined attributes.</td>
+</tr>
+<tr>
+<td>ATTR002</td>
+<td>Attribute type</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>According to the configured attribute rule.</td>
+</tr>
+<tr>
+<td>ATTR003</td>
+<td>Attribute UTF-8 encoding</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Where applicable to the attribute value.</td>
+</tr>
+<tr>
+<td>ATTR004</td>
+<td>Attribute value</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Pattern, constant, threshold, enumeration, variable reference or vocabulary/registry comparison.</td>
+</tr>
+<tr>
+<td>ATTR005</td>
+<td>Filename tokens vs global attributes</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Project-specific filename tokens.</td>
+</tr>
+<tr>
+<td>ATTR006a</td>
+<td>Variant label vs realization index</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>Variant consistency family.</td>
+</tr>
+<tr>
+<td>ATTR006b</td>
+<td>Variant label vs initialization index</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>Variant consistency family.</td>
+</tr>
+<tr>
+<td>ATTR006c</td>
+<td>Variant label vs physics index</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>Variant consistency family.</td>
+</tr>
+<tr>
+<td>ATTR006d</td>
+<td>Variant label vs forcing index</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>Variant consistency family.</td>
+</tr>
+<tr>
+<td>ATTR007a</td>
+<td>Experiment vs activity</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>Registry-defined relationship.</td>
+</tr>
+<tr>
+<td>ATTR007b</td>
+<td>Experiment ID vs experiment description</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>Registry-defined relationship.</td>
+</tr>
+<tr>
+<td>ATTR007c</td>
+<td>Experiment vs parent experiment</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>When the relationship is defined.</td>
+</tr>
+<tr>
+<td>ATTR007d</td>
+<td>Experiment vs sub-experiment</td>
+<td>✓</td>
+<td>—</td>
+<td>—</td>
+<td>Enabled in the CMIP6 configuration.</td>
+</tr>
+<tr>
+<td>ATTR008</td>
+<td>Frequency consistency</td>
+<td>✓</td>
+<td>✓</td>
+<td>—</td>
+<td>CMIP6: table ID vs frequency. CMIP7: frequency vs branded variable/Data Request.</td>
+</tr>
+<tr>
+<td>ATTR009</td>
+<td>Institution ID vs institution</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Registry-defined relationship.</td>
+</tr>
+<tr>
+<td>ATTR010</td>
+<td>Source ID vs institution ID</td>
+<td>✓</td>
+<td>—</td>
+<td>✓</td>
+<td>Enabled relationships depend on the project configuration.</td>
+</tr>
+<tr>
+<td>ATTR011</td>
+<td>Additional ID/attribute relationships</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>CORDEX source, driving-source, domain and experiment relationships.</td>
+</tr>
+<tr>
+<td>ATTR012</td>
+<td>Region vs branded variable/Data Request</td>
+<td>—</td>
+<td>✓</td>
+<td>—</td>
+<td>A requested-region advisory, not a blanket prohibition on other valid regions.</td>
+</tr>
+</tbody>
+</table>
+<p>Main flag variables, such as <code>basin</code>, have separate type and attribute rules in the CMIP7 configuration. See <a href="../configuration/#flag-variables">flag-variable configuration</a>.</p>
+<h2 id="variables-and-dimensions">Variables and dimensions</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Check</th>
+<th>CMIP6</th>
+<th>CMIP7</th>
+<th>CORDEX-CMIP6</th>
+<th>Conditions / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VAR001</td>
+<td>Variable existence</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Main variable and configured coordinate checks.</td>
+</tr>
+<tr>
+<td>VAR004</td>
+<td>Coordinate-bounds shape</td>
+<td>✓</td>
+<td>—</td>
+<td>—</td>
+<td>CMIP7/CORDEX use catalogue-backed bounds checks instead.</td>
+</tr>
+<tr>
+<td>VAR005</td>
+<td>Variable storage type / coordinate monotonicity</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>These existing result types share this ID; distinguish them by their result description.</td>
+</tr>
+<tr>
+<td>VAR012</td>
+<td>Coordinate values inside interval bounds</td>
+<td>✓</td>
+<td>—</td>
+<td>—</td>
+<td>Legacy interval-bounds helper; time also has TIME002.</td>
+</tr>
+<tr>
+<td>DIM001</td>
+<td>Dimension existence</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>For variables handled by configured dimension rules.</td>
+</tr>
+<tr>
+<td>DIM002</td>
+<td>Positive dimension size</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>For variables handled by configured dimension rules.</td>
+</tr>
+</tbody>
+</table>
+<p><code>VAR010</code> (shape vs dimensions) and <code>DIM003</code> (dimension size) exist as atomic helpers but are not enabled by these reference configurations. Do not infer active IDs from old comments in TOML files: the emitted result and the plugin's orchestration code are authoritative. Coordinate catalogue checks provide additional shape and dimension validation under <code>COORD…</code> IDs.</p>
+<h2 id="time-checks">Time checks</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Check</th>
+<th>CMIP6</th>
+<th>CMIP7</th>
+<th>CORDEX-CMIP6</th>
+<th>Conditions / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TIME001</td>
+<td>Time-axis spacing and placement</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Frequency, cell methods, calendar and configured climatology interpretation.</td>
+</tr>
+<tr>
+<td>TIME002</td>
+<td>Time bounds and containment</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Ordinary bounds or the appropriate climatology envelope.</td>
+</tr>
+<tr>
+<td>TIME003</td>
+<td>Time coverage vs filename range</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Project-specific label precision and climatology suffix policy.</td>
+</tr>
+<tr>
+<td>TIME003a</td>
+<td>Calendar recommendation</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>Distinct from rejecting an unsupported calendar.</td>
+</tr>
+</tbody>
+</table>
+<p>These are <strong>single-file</strong> checks. Inter-file time continuity and inter-dataset comparisons are performed by esgf-qa, not by these plugin checks.</p>
+<h2 id="catalogue-backed-coordinate-checks">Catalogue-backed coordinate checks</h2>
+<p>CMIP7 and CORDEX-CMIP6 share the coordinate-validation implementation. They do not enable exactly the same policies: CMIP7 additionally uses registered grid metadata and Data Request information. CMIP6 retains explicit coordinate rules rather than enabling this complete suite.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Check</th>
+<th>CMIP6</th>
+<th>CMIP7</th>
+<th>CORDEX-CMIP6</th>
+<th>Conditions / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COORD000</td>
+<td>Coordinate metadata initialization</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Initialization status and failures for enabled catalogue-backed checks.</td>
+</tr>
+<tr>
+<td>COORD001</td>
+<td>Coordinate identity and structure</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Expected coordinates and dimensions.</td>
+</tr>
+<tr>
+<td>COORD002</td>
+<td>Main-variable coordinate order</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Catalogue-defined dimension order.</td>
+</tr>
+<tr>
+<td>COORD003</td>
+<td>Coordinate metadata and missing-value attributes</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Separately configurable value, integrity and prohibition policies.</td>
+</tr>
+<tr>
+<td>COORD004</td>
+<td>Coordinate recommendations</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Catalogue recommendations.</td>
+</tr>
+<tr>
+<td>COORD004a</td>
+<td>Additional permitted coordinate metadata</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Configured exceptions when the catalogue field is unset.</td>
+</tr>
+<tr>
+<td>COORD005</td>
+<td>Coordinate direction and monotonicity</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Optional direct-physical and formula-derived checks; time monotonicity may be delegated to VAR005.</td>
+</tr>
+<tr>
+<td>COORD006</td>
+<td>Valid ranges</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Project-specific auxiliary latitude/longitude policies; CMIP7 also configures a single-cycle longitude check.</td>
+</tr>
+<tr>
+<td>COORD007</td>
+<td>Requested coordinate values</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>When specified by the coordinate catalogue.</td>
+</tr>
+<tr>
+<td>COORD008</td>
+<td>Coordinate bounds</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Structure and values; time-bound ownership is coordinated with TIME002.</td>
+</tr>
+<tr>
+<td>COORD009</td>
+<td>Bounds and vertex naming</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Mandatory/recommended naming differs between projects.</td>
+</tr>
+<tr>
+<td>COORD010</td>
+<td>Auxiliary-coordinate associations</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Includes configured requirements for site coordinates.</td>
+</tr>
+<tr>
+<td>COORD011</td>
+<td>Horizontal-grid structure and geometry</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Rectilinear, curvilinear or unstructured topology and missing geometry.</td>
+</tr>
+<tr>
+<td>COORD011</td>
+<td>Registered grid mapping, region, label, cell count and nominal resolution</td>
+<td>—</td>
+<td>✓</td>
+<td>—</td>
+<td>CMIP7 policies driven by registered grid metadata and topology mappings.</td>
+</tr>
+<tr>
+<td>COORD012</td>
+<td>Parametric vertical coordinates</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>Formula terms, dimensions and associations.</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../configuration/#catalogue-backed-coordinates">configuration reference</a> lists the individual <code>coordinates.registry.*</code> switches, including subchecks sharing a result ID.</p>
+<h2 id="cordex-cmip6-specific-checks">CORDEX-CMIP6-specific checks</h2>
+<p>These checks use <code>cordex.toml</code> in addition to the shared configuration.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Check</th>
+<th>Conditions / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CDXA001</td>
+<td>CORDEX-specific attributes</td>
+<td>Several checks share this ID: grid mapping, domain, institution, references, version realization, grid and driving attributes.</td>
+</tr>
+<tr>
+<td>CDXV001</td>
+<td>Longitude value range</td>
+<td>CORDEX-specific range policy.</td>
+</tr>
+<tr>
+<td>CDXV002</td>
+<td>Horizontal-axis bounds</td>
+<td>Where required for the grid.</td>
+</tr>
+<tr>
+<td>CDXV003</td>
+<td>Latitude/longitude bounds</td>
+<td>Where required for the grid.</td>
+</tr>
+<tr>
+<td>CDXT001</td>
+<td>Temporal file segmentation</td>
+<td>The method is called <code>check_time_chunking</code>; it checks archive time segments, not HDF5 chunk storage.</td>
+</tr>
+<tr>
+<td>CDXT003</td>
+<td>CORDEX calendar</td>
+<td>Project-specific calendar requirements.</td>
+</tr>
+<tr>
+<td>CDXT004</td>
+<td>CORDEX time units</td>
+<td>Project-specific time-unit requirements.</td>
+</tr>
+</tbody>
+</table>
+<p>The source also contains a legacy <code>CDXT002</code> time-range helper. It is not called by the current CORDEX plugin; filename time coverage is handled by TIME003.</p>
+<h2 id="data-plausibility-wcrp_data">Data plausibility: <code>wcrp_data</code></h2>
+<p>These checks run only when the separate <code>wcrp_data</code> suite is selected. Their switches and thresholds are in <code>plugins/data_plausibility/resources/wcrp_config.toml</code>.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Check</th>
+<th>Reference severity</th>
+<th>Conditions / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DATA001</td>
+<td>NaN detection</td>
+<td>H</td>
+<td>Numeric data variable.</td>
+</tr>
+<tr>
+<td>DATA002</td>
+<td>Infinite-value detection</td>
+<td>H</td>
+<td>Numeric data variable.</td>
+</tr>
+<tr>
+<td>DATA003</td>
+<td><code>_FillValue</code> plausibility</td>
+<td>M</td>
+<td>Fill-value distribution.</td>
+</tr>
+<tr>
+<td>DATA004</td>
+<td><code>missing_value</code> plausibility</td>
+<td>M</td>
+<td>Missing-value distribution.</td>
+</tr>
+<tr>
+<td>DATA005</td>
+<td>Constant-field detection</td>
+<td>M</td>
+<td>Data variability.</td>
+</tr>
+<tr>
+<td>DATA006</td>
+<td>Physically impossible values</td>
+<td>H</td>
+<td>Requires applicable variable/project thresholds.</td>
+</tr>
+<tr>
+<td>DATA007</td>
+<td>Spatial statistical outliers: Z-score</td>
+<td>M</td>
+<td>Configured threshold: 5.</td>
+</tr>
+<tr>
+<td>DATA008</td>
+<td>Spatial statistical outliers: IQR</td>
+<td>M</td>
+<td>Configured multiplier: 4.5.</td>
+</tr>
+<tr>
+<td>DATA009</td>
+<td>Time/time-bounds chunk size</td>
+<td>M</td>
+<td>Not applicable without a time dimension; separate from FILE004b/c.</td>
+</tr>
+</tbody>
+</table>
+<p>The reference DATA006 severity is H. A downstream report may reclassify findings for a specific analysis; that does not change the plugin's shipped severity.</p>
 
 
 

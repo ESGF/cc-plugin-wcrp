@@ -493,8 +493,8 @@
 
 
 <h1 id="cf-feature-parity-matrix">CF Feature Parity Matrix</h1>
-<p>This document is intended to show where the IOOS Compliance Checker supports CF features as outlined by the conformance lists and conventions documents.
-Most CF features are supported, but several are either partially implemented or are not presently implemented, as denoted by the table below.</p>
+<p>These are feature-coverage notes for compliance-checker 6.1.0, not a guarantee of complete CF conformance. The <a href="../cf_plugin/#check-inventory">method inventory</a> is the reference for method availability through CF 1.11.</p>
+<p>A method may exist while only partially covering a convention section or producing false positives for some valid datasets. The three runtime corrections supplied by cc-plugin-wcrp are described <a href="../cf_plugin/#runtime-corrections-supplied-by-cc-plugin-wcrp">separately</a>. Older tracking links below provide context; they do not establish that every issue is still open or resolved.</p>
 <table>
 <thead>
 <tr>
@@ -567,19 +567,19 @@ Most CF features are supported, but several are either partially implemented or 
 </tr>
 <tr>
 <td>2.7. Groups</td>
-<td>no</td>
-<td>Handling code exists, not implemented on checker level.  Requires significant code changes to code that references other variables or attributes.</td>
+<td>partial</td>
+<td>Group-attribute and coordinate-path methods exist from CF 1.8; method presence does not establish full group/scope coverage.</td>
 <td>https://github.com/ioos/compliance-checker/issues/945</td>
 </tr>
 <tr>
 <td>2.7.1. Scope</td>
-<td>"</td>
+<td>partial</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>2.7.2. Application of attributes</td>
-<td>"</td>
+<td>partial</td>
 <td></td>
 <td></td>
 </tr>
@@ -753,8 +753,8 @@ Most CF features are supported, but several are either partially implemented or 
 </tr>
 <tr>
 <td>6.1.1. Geographic Regions</td>
-<td>partial</td>
-<td>Implicit from handling of standard names - does not check region names</td>
+<td>yes</td>
+<td>Region names are checked. The WCRP runtime correction handles multiple labels, padding and numeric flags, using region list version 5.</td>
 <td></td>
 </tr>
 <tr>
@@ -777,20 +777,20 @@ Most CF features are supported, but several are either partially implemented or 
 </tr>
 <tr>
 <td>7.1. Cell Boundaries</td>
-<td>yes</td>
-<td></td>
+<td>partial</td>
+<td>Bounds checks exist; known valid cases involving scalar bounds and formula terms need care. The runtime patch addresses block processing, not all bounds false positives.</td>
 <td></td>
 </tr>
 <tr>
 <td>7.2. Cell Measures</td>
-<td>yes</td>
-<td></td>
+<td>partial</td>
+<td>Checks exist; combinations of multiple measures have produced false positives in evaluated datasets.</td>
 <td></td>
 </tr>
 <tr>
 <td>7.3. Cell Methods</td>
-<td>yes</td>
-<td></td>
+<td>partial</td>
+<td>Checks exist; some valid coordinate-name and climatology forms have produced false positives.</td>
 <td></td>
 </tr>
 <tr>
@@ -855,61 +855,61 @@ Most CF features are supported, but several are either partially implemented or 
 </tr>
 <tr>
 <td>8.3.1. Tie Points and Interpolation Subareas</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.2. Coordinate Interpolation Attribute</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.3. Interpolation Variable</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.4. Subsampled, Interpolated and Non-Interpolated Dimensions</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.5. Tie Point Mapping Attribute</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.6. Tie Point Dimension Mapping</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.7. Tie Point Index Mapping</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.8. Interpolation Parameters</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.9. Interpolation of Cell Boundaries</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>
 <tr>
 <td>8.3.10. Interpolation Method Implementation</td>
-<td>"</td>
+<td>no</td>
 <td></td>
 <td></td>
 </tr>

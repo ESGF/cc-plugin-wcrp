@@ -617,7 +617,7 @@
 
 <h1 id="cc-plugin-wcrp">cc-plugin-wcrp</h1>
 <p>A <strong>WCRP-specific plugins</strong> for the <a href="https://ioos.github.io/compliance-checker/">IOOS Compliance Checker</a>.<br />
-It provides automated quality control (QC) and compliance validation for WCRP-related datasets, including <strong>CMIP6</strong>, <strong>CORDEX</strong>, and related projects.</p>
+It provides automated quality control (QC) and compliance validation for WCRP-related datasets, including <strong>CMIP6</strong>, <strong>CMIP7</strong> and <strong>CORDEX-CMIP6</strong>.</p>
 <hr />
 <h2 id="what-is-it">What is it?</h2>
 <p><code>cc-plugin-wcrp</code> extends the <strong>IOOS Compliance Checker</strong> with a comprehensive suite of checks derived from ESGF and WCRP data standards. </p>
@@ -629,11 +629,12 @@ It provides automated quality control (QC) and compliance validation for WCRP-re
 <li>Global and variable attributes  </li>
 <li>Dimensions and coordinates  </li>
 <li>File naming and DRS path structure  </li>
-<li>Time continuity and consistency  </li>
+<li>Single-file time-axis spacing, bounds and filename coverage</li>
 <li>Data plausibility</li>
 </ul>
 <p>📊 <strong>Flexible outputs</strong> : JSON, text, and HTML reports  </p>
 <p>🧠 <strong>Extensible design</strong> : easily add new checks or adapt existing ones per project or dataset type  </p>
+<p>Run the native CF suite alongside the WCRP project checks. Inter-file time continuity and inter-dataset comparisons belong to the separate esgf-qa workflow.</p>
 <h2 id="license">License</h2>
 <p><code>cc-plugin-wcrp</code> is distributed under the
 <a href="https://www.cecill.info/licences/Licence_CeCILL-C_V1-en.html">CeCILL-C Free Software License Agreement</a>

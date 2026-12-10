@@ -66,7 +66,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cf-plugin-ioos-compliance-checker" class="md-skip">
+        <a href="#cf-checks-ioos-compliance-checker" class="md-skip">
           Skip to content
         </a>
       
@@ -471,10 +471,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#where-to-find-detailed-cf-checks" class="md-nav__link">
+  <a href="#check-inventory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where to find detailed CF checks
+        Check inventory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-corrections-supplied-by-cc-plugin-wcrp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime corrections supplied by cc-plugin-wcrp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
       
     </span>
   </a>
@@ -543,10 +565,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#where-to-find-detailed-cf-checks" class="md-nav__link">
+  <a href="#check-inventory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Where to find detailed CF checks
+        Check inventory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-corrections-supplied-by-cc-plugin-wcrp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime corrections supplied by cc-plugin-wcrp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
       
     </span>
   </a>
@@ -573,475 +617,692 @@
   
 
 
-<h1 id="cf-plugin-ioos-compliance-checker">CF Plugin (IOOS Compliance Checker)</h1>
-<p>The IOOS Compliance Checker ships with a native <strong>CF (Climate &amp; Forecast) metadata plugin</strong>. Many of those CF checks are directly relevant to WCRP projects (CMIP, CORDEX, …). To avoid redundancy, we <strong>did not duplicate</strong> these validations inside ESGF-QC.</p>
-<hr />
-<h2 id="where-to-find-detailed-cf-checks">Where to find detailed CF checks</h2>
-<ul>
-<li>
-<p><strong>Official IOOS Compliance Checker documentation</strong> (complete list and descriptions):<br />
-<a href="https://ioos.github.io/compliance-checker/">IOOS Compliance Checker</a></p>
-</li>
-<li>
-<p><strong>Our internal summary table</strong> :  </p>
-</li>
-</ul>
+<h1 id="cf-checks-ioos-compliance-checker">CF checks (IOOS Compliance Checker)</h1>
+<p>The native <code>cf</code> suite is provided by <strong>compliance-checker 6.1.0</strong>, the version pinned by cc-plugin-wcrp. Select the CF version required by the dataset alongside the WCRP project suite. For example:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 file.nc
+</code></pre>
+<p>WCRP checks add project and registry requirements; they do not replace the CF suite. Some requirements are checked by both suites with different project-specific constraints.</p>
+<h2 id="check-inventory">Check inventory</h2>
+<p>This inventory reflects method availability in compliance-checker <strong>6.1.0</strong>, including inherited methods. A tick means the method exists for that CF version, not that every dataset triggers it or that all edge cases are supported. Method implementations can change between CF versions.</p>
 <table>
 <thead>
 <tr>
-<th>check_name</th>
-<th>check_description</th>
+<th>Method</th>
+<th>Description</th>
 <th>CF 1.6</th>
 <th>CF 1.7</th>
 <th>CF 1.8</th>
 <th>CF 1.9</th>
+<th>CF 1.10</th>
+<th>CF 1.11</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>check_filename</td>
-<td>Verifies that the dataset’s filename ends with “.nc”</td>
+<td><code>check_actual_range</code></td>
+<td>Type, shape and values of actual_range.</td>
+<td>—</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_data_types</td>
-<td>Ensures every variable uses one of the allowed data types (char, byte, short, int, float/real, double)</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_child_attr_data_types</td>
-<td>For attributes like valid_min, valid_max, valid_range, _FillValue, actual_range, ensures each attribute’s type matches its parent variable’s type</td>
+<td><code>check_add_offset_scale_factor_type</code></td>
+<td>Compatibility of add_offset and scale_factor types.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_add_offset_scale_factor_type</td>
-<td>If a variable has both add_offset and scale_factor, checks they share the same type, or that integer variables use float/double attributes</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_naming_conventions</td>
-<td>Validates that variable, dimension, and attribute names begin with a letter and consist only of letters, digits, and underscores</td>
+<td><code>check_ancillary_variables</code></td>
+<td>References to ancillary variables.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_names_unique</td>
-<td>Ensures names are unique regardless of case (i.e. no two names differ only by letter case),</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_dimension_names</td>
-<td>Verifies that each variable’s dimensions all have distinct names (no duplicates)</td>
+<td><code>check_appendix_a</code></td>
+<td>Attribute types and locations (opt-in).</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_dimension_order</td>
-<td>Checks that spatio-temporal dimensions, if present, appear in the recommended T, Z, Y, X order, with any other dimensions to their left</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_fill_value_equal_missing_value</td>
-<td>If both _FillValue and missing_value are defined on a variable, ensures they have the same numeric value</td>
+<td><code>check_aux_coordinates</code></td>
+<td>Auxiliary-coordinate references and dimensions.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_valid_range_and_valid_min_max_present</td>
-<td>Checks that valid_range is not used in conjunction with valid_min or valid_max</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_fill_value_outside_valid_range</td>
-<td>Ensures any _FillValue lies outside the declared valid_range (or outside valid_min/valid_max</td>
+<td><code>check_bounds_inherit_attributes</code></td>
+<td>Inheritance and ownership of bounds attributes.</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_calendar</code></td>
+<td>Validity of calendar metadata.</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_convention_globals</td>
-<td>Verifies that the global title and history attributes, if present, are non-empty strings</td>
+<td><code>check_cell_boundaries</code></td>
+<td>Existence, shape, type and metadata of cell bounds.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_coordinate_variables_strict_monotonicity</td>
-<td>Checks that each 1D coordinate variable is strictly monotonic (either increasing or decreasing)</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_convention_possibly_var_attrs</td>
-<td>For optional attributes (institution, source, references, comment), verifies any instance where they appear (globally or on variables) they are non-empty strings</td>
+<td><code>check_cell_boundaries_interval</code></td>
+<td>Coordinate values inside the associated cell bounds.</td>
+<td>—</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_units</td>
-<td>For any variable requiring units (i.e. dimensional quantities excluding bounds and climatology), ensures: A units attribute exists (unless dimensionless), it’s a string, it’s recognized by UDUnits, it’s convertible to the CF “canonical” units for its standard name.</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_standard_name</td>
-<td>Confirms that variables needing a standard_name (coordinate, auxiliary, flag, geophysical, etc.) have one; that it’s a valid string; and that it matches an entry in the CF Standard Name Table</td>
+<td><code>check_cell_measures</code></td>
+<td>Syntax and variable references in cell_measures.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_ancillary_variables</td>
-<td>Verifies that any variable listed in another’s ancillary_variables attribute actually exists in the file</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_flags</td>
-<td>Ensures flag variables define flag_values and/or flag_masks, that they’re consistent in length with flag_meanings, share types with each other and with the variable, and combine correctly if both are presen</td>
+<td><code>check_cell_methods</code></td>
+<td>Syntax and interpretation of cell_methods.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_coordinate_types</td>
-<td>Classifies and validates coordinate variables (time, latitude, longitude, vertical) against CF rules, ensuring they have the correct axis indicators or standard names</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_latitude</td>
-<td>Checks that latitude coordinate variables have standard_name="latitude", units="degrees_north", monotonic bounds, and axis="Y</td>
+<td><code>check_cf_role</code></td>
+<td>Validity of cf_role values.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_longitude</td>
-<td>Checks that longitude coordinate variables have standard_name="longitude", units="degrees_east", monotonic bounds, and axis="X"</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_dimensional_vertical_coordinate</td>
-<td>Validates vertical coordinates (e.g. pressure, height) have appropriate units, positive, axis="Z" or a recognized standard name</td>
+<td><code>check_child_attr_data_types</code></td>
+<td>Types of attributes relative to their parent variable.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_dimensionless_vertical_coordinates</td>
-<td>Ensures dimensionless vertical coordinates follow Appendix D rules: correct standard_name, optional formula_terms, and no units</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_time_coordinate</td>
-<td>Verifies time coordinates have standard_name="time", CF-compliant units, monotonic values, and correct reference-second (&lt; 60) when a calendar is specified</td>
+<td><code>check_climatological_statistics</code></td>
+<td>Climatology metadata, bounds and cell-method syntax.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_calendar</td>
-<td>Ensures any time variable with a calendar attribute uses a valid CF calendar string (e.g. “gregorian”, “noleap”)</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_standard_calendar_no_cross</td>
-<td>Confirms no mixing of calendars across variables (e.g. all time coords use the same calendar), per CF recommendations.</td>
+<td><code>check_compression_gathering</code></td>
+<td>Compression by gathering: compressed dimensions and index variables.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_aux_coordinates</td>
-<td>Validates that any auxiliary coordinate listed in a variable’s coordinates attribute exists as a variable and has correct dimensionality</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_duplicate_axis</td>
-<td>Ensures no variable is assigned more than one axis role (e.g. X and Y simultaneously)</td>
+<td><code>check_convention_globals</code></td>
+<td>Recommended global descriptive attributes.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_multi_dimensional_coords</td>
-<td>Checks that 2D coordinate variables (e.g. latitude on a curvilinear grid) have appropriate shapes and monotonicity</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_grid_coordinates</td>
-<td>Validates that data variables either use standard lat/lon or specify a grid_mapping describing their projection</td>
+<td><code>check_convention_possibly_var_attrs</code></td>
+<td>Descriptive attributes allowed globally or on variables.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_reduced_horizontal_grid</td>
-<td>erifies reduced/grid-compression coordinates and their bounds follow CF rules</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_geographic_region</td>
-<td>(Optional) Checks that any declared geographic extents or regions match actual coordinate ranges.</td>
+<td><code>check_conventions_version</code></td>
+<td>Declared CF version.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_cell_boundaries</td>
-<td>Ensures that any “bounds” variables referenced by bounds attributes exist, have one extra dimension, numeric type, and matching leading dimensions with CF-1.7 extensions (checking formula_terms on bounds)</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_cell_measures</td>
-<td>Checks cell_measures attributes reference valid variables (e.g. area) and that those variables exist</td>
+<td><code>check_coordinate_types</code></td>
+<td>Coordinate-type identification and metadata.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_cell_methods</td>
-<td>Validates that any cell_methods string follows CF syntax (e.g. area: time: mean)</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_climatological_statistics</td>
-<td>If a variable has climatology, ensures the referenced climatology variable exists and matches expected dimensions</td>
+<td><code>check_coordinate_variables_strict_monotonicity</code></td>
+<td>Strict monotonicity of coordinate variables.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_packed_data</td>
-<td>Verifies that packed data variables with scale_factor/add_offset conform to CF packing guidelines, including type matching</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_compression_gathering</td>
-<td>Ensures optional packing by “compression by gathering” (using scale/offset) is used correctly</td>
+<td><code>check_coordinates_attribute_format</code></td>
+<td>Format of the coordinates attribute.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_feature_type</td>
-<td>Checks any featureType attribute matches CF’s allowed feature types (e.g. timeSeries, trajectory)</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_cf_role</td>
-<td>Validates that any variable with cf_role uses one of the CF-defined roles</td>
+<td><code>check_coordinates_with_paths</code></td>
+<td>Coordinate references using group paths.</td>
+<td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_variable_features</td>
-<td>Ensures that variables representing features have the appropriate coordinate and metadata variables attached</td>
+<td><code>check_data_types</code></td>
+<td>Permitted NetCDF variable data types.</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_hints</td>
-<td>Processes any compliance hints (warnings) embedded in attributes, ensuring they don’t violate CF rules.</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_external_variables</td>
-<td>For CF 1.7+, checks global external_variables lists variables that must not be present in the file but are referenced elsewhere</td>
-<td>nan</td>
+<td><code>check_dimension_names</code></td>
+<td>Repeated dimension names within a variable.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_actual_range</td>
-<td>In CF 1.7+, if actual_range is provided, verifies it has two elements matching the true data min/max, matches unpacked data type, and lies within any valid_range/valid_min/valid_max</td>
-<td>nan</td>
+<td><code>check_dimension_order</code></td>
+<td>Recommended ordering of dimensions.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_cell_boundaries_interval</td>
-<td>In CF 1.7+, ensures the size of the boundary dimension matches the number of vertices for intervalL bounds</td>
-<td>nan</td>
+<td><code>check_dimensional_vertical_coordinate</code></td>
+<td>Units and positive direction of dimensional vertical coordinates.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_grid_mapping_attr_condition</td>
-<td>Validates that each grid mapping variable defines the required attributes (grid_mapping_name, projection parameters) and that any grid_mapping attribute on data variables references an existing mapping</td>
-<td>nan</td>
+<td><code>check_dimensionless_vertical_coordinates</code></td>
+<td>Parametric vertical-coordinate definitions and formula terms.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_gmattr_existence_condition_geoid_name_geoptl_datum_name</td>
-<td>In CF 1.7+, ensures that a grid mapping variable includes at most one of geoid_name or geopotential_datum_name, and that any provided value is valid in the PROJ vertical datum database</td>
-<td>nan</td>
+<td><code>check_domain_variables</code></td>
+<td>Domain-variable dimensions and coordinate associations.</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_gmattr_existence_condition_ell_pmerid_hdatum</td>
-<td>Also in CF 1.7+, checks ellipsoid_name, horizontal_datum_name, and prime_meridian_name attributes against approved lists or OGC WKT names.</td>
-<td>nan</td>
+<td><code>check_duplicate_axis</code></td>
+<td>Duplicate axis assignments.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_standard_name_deprecated_modifiers</td>
-<td>Warns if any variables use deprecated standard-name modifiers</td>
-<td>nan</td>
+<td><code>check_external_variables</code></td>
+<td>External-variable declarations.</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>✓</td>
-</tr>
-<tr>
-<td>check_dimensionless_vertical_coordinate_1_7</td>
-<td>CF 1.7 extension: additional validation of dimensionless vertical coords (formula_terms and computed_standard_name) against Appendix D 1.7 definitions.</td>
-<td>nan</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_groups</td>
-<td>In CF 1.8+, ensures that attributes Conventions and external_variables appear only in the root group, while title and history may optionally appear in non-root groups</td>
-<td>nan</td>
-<td>nan</td>
+<td><code>check_feature_type</code></td>
+<td>Validity of featureType.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_geometry</td>
-<td>CF 1.8+: for any variable with a geometry attribute, checks associated node_coordinates, node_count, part_node_count, and interior_ring exist and form well-formed point/line/polygon definitions</td>
-<td>nan</td>
-<td>nan</td>
+<td><code>check_filename</code></td>
+<td>NetCDF filename extension.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_taxa</td>
-<td>CF 1.8+ verifies that biological_taxon_name and optional biological_taxon_lsid auxiliary coordinates are present and correctly formatted, and that LSID names match their resolved taxa</td>
-<td>nan</td>
-<td>nan</td>
+<td><code>check_fill_value_equal_missing_value</code></td>
+<td>Agreement of _FillValue and missing_value.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_time_coordinate_variable_has_calendar</td>
-<td>CF 1.9 addition: ensures that every time coordinate variable has a calendar attribute of type string</td>
-<td>nan</td>
-<td>nan</td>
-<td>nan</td>
+<td><code>check_fill_value_outside_valid_range</code></td>
+<td>Fill values outside declared valid ranges.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>check_domain_variables</td>
-<td>CF 1.9 addition: for any “domain” variable (one with a coordinates attribute), verifies it has a dimensions attribute listing existing dimensions, that these are scalar dimensions, and that its coordinates reference valid coordinate variables; includes ragged-array support</td>
-<td>nan</td>
-<td>nan</td>
-<td>nan</td>
+<td><code>check_flags</code></td>
+<td>Types and consistency of flag values, masks and meanings.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_geographic_region</code></td>
+<td>Labels against standardized geographic region names.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_geometry</code></td>
+<td>Geometry containers and their associated variables.</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_grid_coordinates</code></td>
+<td>Coordinate associations of geophysical variables.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_grid_mapping</code></td>
+<td>Grid-mapping references and projection metadata.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_groups</code></td>
+<td>Restrictions on attributes in NetCDF groups.</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_hints</code></td>
+<td>Additional checker guidance; not a separate CF requirement.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_invalid_coordinate_attr</code></td>
+<td>Attributes not permitted on coordinate variables.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_invalid_same_named_dimension_across_groups</code></td>
+<td>Same-named dimensions across groups.</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_latitude</code></td>
+<td>Latitude coordinate metadata and units.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_longitude</code></td>
+<td>Longitude coordinate metadata and units.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_multi_dimensional_coords</code></td>
+<td>Multidimensional coordinate associations.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_names_unique</code></td>
+<td>Names that differ only by letter case.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_naming_conventions</code></td>
+<td>Variable, dimension and attribute naming.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_packed_data</code></td>
+<td>Packing with scale_factor and add_offset.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_reduced_horizontal_grid</code></td>
+<td>Reduced grids and compressed coordinate associations.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_single_cf_role</code></td>
+<td>Restrictions on cf_role declarations.</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_spatiotemporal_dims_have_coordinate_vars</code></td>
+<td>Coordinate variables for spatiotemporal dimensions.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_standard_name</code></td>
+<td>Standard-name syntax and membership in the standard-name table.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_standard_name_deprecated_modifiers</code></td>
+<td>Deprecated standard-name modifiers.</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_taxa</code></td>
+<td>Taxon names and identifiers.</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_temperature_units_metadata</code></td>
+<td>Temperature-related units_metadata recommendations.</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_time_coordinate</code></td>
+<td>Time-coordinate units and reference-time metadata.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_time_coordinate_variable_has_calendar</code></td>
+<td>Explicit calendar metadata on time coordinates.</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_time_units_metadata</code></td>
+<td>Time-related units_metadata recommendations.</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_units</code></td>
+<td>Unit presence, syntax and standard-name compatibility.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_valid_range_and_valid_min_max_present</code></td>
+<td>Mutual exclusion of valid_range and valid_min/valid_max.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>check_variable_features</code></td>
+<td>Discrete-sampling feature representation.</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>✓</td>
 </tr>
 </tbody>
 </table>
-<p>✨ PS :  You can also visit the <strong>CF Convention website</strong> : </p>
-<p><a href="https://cfconventions.org/"><img alt="Cfconvention" src="../img/CF_logo2.jpg" /></a></p>
+<p>Appendix A checks are opt-in:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 \
+  -O cf:enable_appendix_a_checks file.nc
+</code></pre>
+<p>To inspect the installed check descriptions:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -D
+</code></pre>
+<h2 id="runtime-corrections-supplied-by-cc-plugin-wcrp">Runtime corrections supplied by cc-plugin-wcrp</h2>
+<p>The package applies the following temporary corrections to compliance-checker <strong>6.1.0</strong>. They also affect the inherited methods used by <code>cf:1.11</code>; users do not select a separate patched CF suite.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Correction</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check_geographic_region</code></td>
+<td>Handles multiple region names, fixed-width character padding and numeric flag variables through their flag meanings; uses standardized region list version 5.</td>
+<td>Applicable region-labelled variables.</td>
+</tr>
+<tr>
+<td><code>check_cell_boundaries_interval</code></td>
+<td>Processes coordinates and bounds in blocks instead of loading the complete arrays at once.</td>
+<td>Bounds-interval validation, including large grids.</td>
+</tr>
+<tr>
+<td><code>check_dimensional_vertical_coordinate</code></td>
+<td>Removes the false requirement for <code>positive</code> on configured main data variables that are not coordinates.</td>
+<td>Reference configuration: CMIP7 <code>depthsl</code>, selected by <code>variable_id</code> and <code>mip_era</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>These corrections repair the checks; they do not disable the entire checks. Their switches and inclusive version limits are in <code>plugins/cc_patches.toml</code>, separate from each project's TOML tree. See <a href="../configuration/#cf-runtime-patches">Configuration</a>.</p>
+<p>The runtime corrections do not resolve every upstream CF limitation. In particular, method availability in the table must not be interpreted as proof that all coordinate, bounds or climatology cases are correctly handled.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://ioos.github.io/compliance-checker/">IOOS Compliance Checker documentation</a></li>
+<li><a href="https://cfconventions.org/">CF Conventions</a></li>
+<li><a href="../cf_feature_parity_matrix/">Detailed feature-coverage notes</a></li>
+</ul>
 
 
 

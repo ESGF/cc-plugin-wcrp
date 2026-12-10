@@ -66,7 +66,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#running-the-wcrp-plugins" class="md-skip">
+        <a href="#usage" class="md-skip">
           Skip to content
         </a>
       
@@ -282,6 +282,8 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
@@ -324,6 +326,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -332,10 +336,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#running-the-wcrp-plugins" class="md-nav__link">
+  <a href="#list-suites-and-inspect-check-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Running the WCRP Plugins
+        List suites and inspect check methods
       
     </span>
   </a>
@@ -343,10 +347,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-several-checks" class="md-nav__link">
+  <a href="#run-a-project-suite-with-cf" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Run several checks
+        Run a project suite with CF
       
     </span>
   </a>
@@ -354,10 +358,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#save-output-to-a-file" class="md-nav__link">
+  <a href="#save-reports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Save output to a file
+        Save reports
       
     </span>
   </a>
@@ -365,10 +369,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#skip-include-specific-wcrp_project-checks" class="md-nav__link">
+  <a href="#include-or-skip-a-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Skip / Include Specific WCRP_Project Checks
+        Include or skip a method
       
     </span>
   </a>
@@ -376,10 +380,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-multiple-files" class="md-nav__link">
+  <a href="#checker-options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Run Multiple files
+        Checker options
       
     </span>
   </a>
@@ -573,6 +577,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -581,10 +587,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#running-the-wcrp-plugins" class="md-nav__link">
+  <a href="#list-suites-and-inspect-check-methods" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Running the WCRP Plugins
+        List suites and inspect check methods
       
     </span>
   </a>
@@ -592,10 +598,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-several-checks" class="md-nav__link">
+  <a href="#run-a-project-suite-with-cf" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Run several checks
+        Run a project suite with CF
       
     </span>
   </a>
@@ -603,10 +609,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#save-output-to-a-file" class="md-nav__link">
+  <a href="#save-reports" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Save output to a file
+        Save reports
       
     </span>
   </a>
@@ -614,10 +620,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#skip-include-specific-wcrp_project-checks" class="md-nav__link">
+  <a href="#include-or-skip-a-method" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Skip / Include Specific WCRP_Project Checks
+        Include or skip a method
       
     </span>
   </a>
@@ -625,10 +631,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-multiple-files" class="md-nav__link">
+  <a href="#checker-options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        🚀 Run Multiple files
+        Checker options
       
     </span>
   </a>
@@ -655,48 +661,65 @@
   
 
 
-  <h1>Usage</h1>
+<h1 id="usage">Usage</h1>
+<h2 id="list-suites-and-inspect-check-methods">List suites and inspect check methods</h2>
+<p>List the suites installed in the current environment:</p>
+<pre><code class="language-bash">compliance-checker -l
+</code></pre>
+<p>Describe the methods available in a selected suite:</p>
+<pre><code class="language-bash">compliance-checker -t wcrp_cmip7:1.0 -D
+</code></pre>
+<p><code>-l</code> lists suites, not individual atomic checks. The <a href="../checks/">check inventory</a> lists result IDs; <code>-D</code> describes the method names accepted by <code>-i</code> and <code>-s</code>.</p>
+<h2 id="run-a-project-suite-with-cf">Run a project suite with CF</h2>
+<p>Select the CF version required by the dataset. For CMIP7:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 file.nc
+</code></pre>
+<p>For CMIP6, using CF 1.7 as an example:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.7 -t wcrp_cmip6:1.0 file.nc
+</code></pre>
+<p>For CORDEX-CMIP6:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -t wcrp_cordex_cmip6:1.0 file.nc
+</code></pre>
+<p>Use the version prescribed for the actual dataset rather than replacing it with the newest available CF suite. CF and project checks complement each other; project checks alone do not provide full CF validation.</p>
+<p>The Data plugin is selected separately when numeric-data plausibility checks are needed:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 -t wcrp_data:1.0 file.nc
+</code></pre>
+<p>The Data suite reads numeric data and can have a substantially different runtime and memory cost from metadata validation.</p>
+<h2 id="save-reports">Save reports</h2>
+<p>Text is the default output format. Use a valid format name and matching filename:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 -f text -o qc.txt file.nc
+compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 -f html -o qc.html file.nc
+compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 -f json -o qc.json file.nc
+</code></pre>
+<p><code>json</code> supports a single input file. For multiple files, use <code>json_new</code>:</p>
+<pre><code class="language-bash">compliance-checker -t cf:1.11 -t wcrp_cmip7:1.0 \
+  -f json_new -o qc_files.json /path/to/ATM/*.nc
+</code></pre>
+<p>For recursive Bash globbing, explicitly enable <code>globstar</code>:</p>
+<pre><code class="language-bash">shopt -s globstar nullglob
+compliance-checker -t wcrp_cmip7:1.0 \
+  -f json_new -o qc_files.json /path/to/simulation/**/*.nc
+</code></pre>
+<p>Passing several files to compliance-checker runs per-file checks. It does not add inter-file time continuity, dataset grouping or inter-dataset consistency; those are esgf-qa workflow features.</p>
+<h2 id="include-or-skip-a-method">Include or skip a method</h2>
+<p>Use the current method names shown by <code>-D</code>, including their <code>check_</code> prefix. For example, run only the CMIP6 DRS method:</p>
+<pre><code class="language-bash">compliance-checker -t wcrp_cmip6:1.0 -i check_DRS file.nc
+</code></pre>
+<p>Or skip the global-attribute method:</p>
+<pre><code class="language-bash">compliance-checker -t wcrp_cmip6:1.0 -s check_Global_Attributes file.nc
+</code></pre>
+<p><code>-i</code> and <code>-s</code> cannot be combined. They select orchestration methods, which may contain several atomic IDs. For example, <code>-s TIME001</code> does not disable the atomic time-squareness check; use a custom TOML configuration to control that family individually.</p>
+<p>When including a small set of methods, dependent checks may be omitted. Such a run is useful for diagnosis but must not be presented as a complete project validation.</p>
+<h2 id="checker-options">Checker options</h2>
+<p>Options use <code>-O &lt;suite&gt;:&lt;option&gt;[:&lt;value&gt;]</code>. Examples:</p>
+<pre><code class="language-bash"># Optional CF Appendix A checks
+compliance-checker -t cf:1.11 -O cf:enable_appendix_a_checks file.nc
 
-<h2 id="running-the-wcrp-plugins">🚀 Running the WCRP Plugins</h2>
-<p>To run the WCRP plugins , use the following command:</p>
-<pre><code class="language-bash">compliance-checker -t ''check''  ''filepath'' 
+# Separate custom CMIP7 configuration
+compliance-checker -t wcrp_cmip7:1.0 \
+  -O wcrp_cmip7:project_config_dir:/path/to/my-cmip7-config file.nc
 </code></pre>
-<p>Example for WCRP CMIP6 plugin : </p>
-<pre><code class="language-bash">compliance-checker  -t wcrp_cmip6:1.0  path/to/data/CMIP6/CMIP/IPSL/IPSL-CM5A2-INCA/historical/r1i1p1f1/Amon/pr/gr/v20240619/pr_Amon_IPSL-CM5A2-INCA_historical_r1i1p1f1_gr_185001-201412.nc
-</code></pre>
-<ul>
-<li>If you don’t pass -f, the default output is text.</li>
-<li><strong>Output Formats</strong> : text ( default) / html / json (single input file only) / json_new (handles multiple files).</li>
-</ul>
-<p>⚠️ <strong>CF plugin</strong>: Always run the CF checks as well when running the WCRP project checks, to ensure that CF-only checks (not duplicated in WCRP projects) are also verified.</p>
-<h2 id="run-several-checks">🚀 Run several checks</h2>
-<pre><code class="language-bash">compliance-checker   -t cf:1.11 -t wcrp_cmip6:1.0 path/to/data/CMIP6/CMIP/IPSL/IPSL-CM5A2-INCA/historical/r1i1p1f1/Amon/pr/gr/v20240619/pr_Amon_IPSL-CM5A2-INCA_historical_r1i1p1f1_gr_185001-201412.nc
-</code></pre>
-<h2 id="save-output-to-a-file">🚀 Save output to a file</h2>
-<pre><code class="language-bash">compliance-checker -t wcrp_cmip6:1.0 file.nc -f text(json/html) -o qc.txt(json/html)   
-</code></pre>
-<h2 id="skip-include-specific-wcrp_project-checks">🚀 Skip / Include Specific WCRP_Project Checks</h2>
-<ul>
-<li>Only use check names from the wcrp_project (wcrp_cmip6 for example) suite here.</li>
-</ul>
-<p>To <strong>skip checks</strong> :</p>
-<pre><code class="language-bash"># Here we skip check_Global_Variable_Attributes from WCRP CMIP6 Plugin for example
-compliance-checker -t wcrp_cmip6:1.0 file.nc -s  check_Global_Variable_Attributes
-</code></pre>
-<p>To <strong>include checks</strong> ( we do only checks belonging to this specific checks)</p>
-<pre><code class="language-bash"># Here we do only check_Drs_Vocabulary from WCRP CMIP6 Plugin for example
-compliance-checker -t wcrp_cmip6:1.0 file.nc -i check_Drs_Vocabulary
-</code></pre>
-<p>To <strong>list all available checks</strong></p>
-<pre><code class="language-bash">compliance-checker -l 
-</code></pre>
-<h2 id="run-multiple-files">🚀 Run Multiple files</h2>
-<ul>
-<li>Use shell wildcards/globs, and use <strong>json_new</strong> if you want one detailed JSON for all files:</li>
-</ul>
-<pre><code class="language-bash"># Here we skip check_Global_Variable_Attributes from WCRP CMIP6 Plugin for example
-compliance-checker -t wcrp_cmip6 /data/CMIP6/**/*.nc -f json_new 
-</code></pre>
+<p>See <a href="../configuration/">Configuration</a> for rule switches, project-specific options and severities, and <a href="../reporting/">Reporting</a> for output interpretation.</p>
 
 
 

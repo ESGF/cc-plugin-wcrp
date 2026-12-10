@@ -653,7 +653,7 @@
 
 <h1 id="wcrp-plugins">WCRP Plugins</h1>
 <p>The <strong>WCRP plugins</strong> provide project-specific compliance checks for WCRP datasets such as <strong>CMIP6</strong> and <strong>CORDEX-CMIP6</strong>, built on top of the <a href="https://ioos.github.io/compliance-checker/">IOOS Compliance Checker</a>.</p>
-<p>Each plugin has its own orchestration layer (<code>wcrp_project.py</code>), which acts as the <strong>controller</strong> for WCRP validation logic deciding:</p>
+<p>Each plugin has its own orchestration module (for example <code>plugins/cmip7/cmip7.py</code>), which acts as the <strong>controller</strong> for WCRP validation logic deciding:</p>
 <ul>
 <li>Which checks to run  </li>
 <li>With what severity  </li>
@@ -676,6 +676,16 @@
 <td>Validation of CMIP6 NetCDF files</td>
 </tr>
 <tr>
+<td><strong>wcrp_cmip6plus</strong></td>
+<td><code>wcrp_cmip6plus:1.0</code></td>
+<td>Validation of CMIP6Plus NetCDF files</td>
+</tr>
+<tr>
+<td><strong>wcrp_c3scmip6</strong></td>
+<td><code>wcrp_c3scmip6:1.0</code></td>
+<td>C3S-specific CMIP6 validation</td>
+</tr>
+<tr>
 <td><strong>wcrp_cordex_cmip6</strong></td>
 <td><code>wcrp_cordex_cmip6:1.0</code></td>
 <td>Validation of CORDEX-CMIP6 NetCDF files</td>
@@ -692,14 +702,14 @@
 </tr>
 </tbody>
 </table>
-<p>Each plugin has its own <strong>TOML configuration file</strong> defining specific rules, severities, and variable mappings.</p>
+<p>Each plugin has its own TOML configuration defining rules, severities and variable mappings. The <a href="../checks/">check tables</a> compare the main project configurations; the Data suite is documented separately there.</p>
 <hr />
 <h2 id="what-each-plugin-does">What Each Plugin Does</h2>
 <p>Each WCRP plugin:</p>
 <p><strong>Loads its configuration file(s)</strong>, which defines:</p>
 <ul>
 <li>Which checks to run (DRS, attributes, time, metadata, etc.)</li>
-<li>The severity of each check (High = Mandatory, Medium = Recommended, Low = Warning)</li>
+<li>The severity of each check (High = Mandatory, Medium = Warning, Low = Optional in WCRP reports)</li>
 </ul>
 <p><strong>Runs the atomic checks</strong> implemented in <code>checks/…</code>:</p>
 <ul>
@@ -710,14 +720,17 @@
 <hr />
 <h2 id="configuration">Configuration</h2>
 <p>WCRP plugins are driven by TOML configuration files. CMIP6, CMIP7, and CORDEX-CMIP6 use a <strong>split-TOML</strong> layout, while the Data plugin retains its single-file layout.</p>
-<p>For a full description of the TOML tree, naming conventions, and the underlying configuration model, see: <strong>Configuration</strong> (<code>configuration.md</code>).</p>
+<p>For the TOML tree, naming conventions and configuration model, see <a href="../configuration/">Configuration</a>.</p>
 <h3 id="current-status-by-plugin">Current status by plugin</h3>
 <ul>
 <li><strong>CMIP6 (<code>wcrp_cmip6</code>)</strong>: uses the split-TOML layout under <code>plugins/cmip6/config/wcrp/</code> (plus <code>mappings/</code>).</li>
+<li><strong>CMIP6Plus (<code>wcrp_cmip6plus</code>)</strong> and <strong>C3S-CMIP6 (<code>wcrp_c3scmip6</code>)</strong> also use their own split-TOML trees and mappings.</li>
 <li><strong>CMIP7 (<code>wcrp_cmip7</code>)</strong>: uses the split-TOML layout under <code>plugins/cmip7/config/wcrp/</code>.</li>
 <li><strong>CORDEX-CMIP6 (<code>wcrp_cordex_cmip6</code>)</strong>: uses the split-TOML layout under <code>plugins/cordex_cmip6/config/wcrp/</code>; ESGVoc is the default variable/coordinate metadata source and CMOR tables remain optional.</li>
 <li><strong>Data plugin (<code>wcrp_data</code>)</strong>: kept as a <strong>single TOML</strong> configuration for now (data plausibility focused), to remain lightweight and independent from project-specific split trees.</li>
 </ul>
+<p>CMIP7 and CORDEX-CMIP6 share the catalogue-backed coordinate suite, with different configured policies. Registered grid-label/region/cell-count recommendations are enabled by the CMIP7 reference configuration; the complete coordinate suite is not exclusive to CMIP7.</p>
+<p>The native CF suite remains a separate selection. Package-wide corrections to three CF methods are configured in <code>plugins/cc_patches.toml</code>; see <a href="../cf_plugin/">CF checks</a>.</p>
 
 
 
