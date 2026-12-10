@@ -719,6 +719,7 @@
 <th>ID</th>
 <th>Check</th>
 <th>CMIP6</th>
+<th>CMIP6Plus</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
 <th>Description</th>
@@ -731,11 +732,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Verifies that filename tokens appear in the project's required order and contain valid vocabulary values, such as variable, experiment and grid identifiers.</td>
 </tr>
 <tr>
 <td>FILE002</td>
 <td>NetCDF container and data model</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -747,11 +750,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Checks that compression level and shuffle settings match the configuration. Supported in all three suites; disabled by default for CMIP6 and CMIP7.</td>
+<td>✓</td>
+<td>Checks that compression level and shuffle settings match the configuration. Supported in all four suites; disabled by default for CMIP6, CMIP6Plus and CMIP7.</td>
 </tr>
 <tr>
 <td>FILE004a</td>
 <td>Consolidated internal metadata</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -761,6 +766,7 @@
 <td>FILE004b</td>
 <td>Time-coordinate chunking</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Checks that the time coordinate is stored contiguously or in a single chunk. Applies only to files with a time coordinate.</td>
@@ -769,6 +775,7 @@
 <td>FILE004c</td>
 <td>Time-bounds chunking</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Checks that the time-bounds variable referenced by time:bounds is stored contiguously or in a single chunk.</td>
@@ -776,6 +783,7 @@
 <tr>
 <td>FILE004d</td>
 <td>Main data-variable chunking</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -787,6 +795,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Compares archive-directory tokens with the corresponding global attributes, for example the directory's experiment_id with the file's experiment_id.</td>
 </tr>
 <tr>
@@ -795,11 +804,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks that metadata encoded in the filename agrees with the enclosing archive directories, such as model, experiment, member and variable.</td>
 </tr>
 <tr>
 <td>PATH003</td>
 <td>Directory structure and vocabulary</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -814,6 +825,7 @@
 <th>ID</th>
 <th>Check</th>
 <th>CMIP6</th>
+<th>CMIP6Plus</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
 <th>Description</th>
@@ -826,11 +838,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks that each required global or variable attribute exists. Conditional and registry-backed requirements apply only when the relevant condition or registry field is defined.</td>
 </tr>
 <tr>
 <td>ATTR002</td>
 <td>Attribute type</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -842,11 +856,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks that applicable text attributes can be encoded as valid UTF-8.</td>
 </tr>
 <tr>
 <td>ATTR004</td>
 <td>Attribute value</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -858,11 +874,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks that filename tokens agree with matching global attributes, for example source_id, experiment_id and variant_label.</td>
 </tr>
 <tr>
 <td>ATTR006a</td>
 <td>Variant label vs realization index</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
@@ -873,12 +891,14 @@
 <td>Variant label vs initialization index</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>Checks that the initialization component i in variant_label agrees with initialization_index.</td>
 </tr>
 <tr>
 <td>ATTR006c</td>
 <td>Variant label vs physics index</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
@@ -889,12 +909,14 @@
 <td>Variant label vs forcing index</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>Checks that the forcing component f in variant_label agrees with forcing_index.</td>
 </tr>
 <tr>
 <td>ATTR007a</td>
 <td>Experiment vs activity</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
@@ -905,12 +927,14 @@
 <td>Experiment ID vs experiment description</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>—</td>
 <td>Checks that the experiment description agrees with the description registered for experiment_id.</td>
 </tr>
 <tr>
 <td>ATTR007c</td>
 <td>Experiment vs parent experiment</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
@@ -921,20 +945,23 @@
 <td>Experiment vs sub-experiment</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>—</td>
-<td>Checks sub_experiment_id against the sub-experiments associated with experiment_id. Enabled by default for CMIP6; available through CMIP7 consistency rules.</td>
+<td>Checks sub_experiment_id against the sub-experiments associated with experiment_id. Enabled by default for CMIP6 and CMIP6Plus; available through CMIP7 consistency rules.</td>
 </tr>
 <tr>
 <td>ATTR008</td>
 <td>Frequency consistency</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>—</td>
-<td>For CMIP6, compares frequency with table_id. For CMIP7, reports when the branded variable is supplied at a frequency not requested by the Data Request.</td>
+<td>For CMIP6 and CMIP6Plus, compares frequency with table_id. For CMIP7, reports when the branded variable is supplied at a frequency not requested by the Data Request.</td>
 </tr>
 <tr>
 <td>ATTR009</td>
 <td>Institution ID vs institution</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -946,11 +973,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks that institution_id is associated with source_id in the registry; CORDEX can also check the corresponding driving-model relationship.</td>
 </tr>
 <tr>
 <td>ATTR011</td>
 <td>Additional ID/attribute relationships</td>
+<td>—</td>
 <td>—</td>
 <td>—</td>
 <td>✓</td>
@@ -959,6 +988,7 @@
 <tr>
 <td>ATTR012</td>
 <td>Region vs branded variable/Data Request</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>—</td>
@@ -973,6 +1003,7 @@
 <th>ID</th>
 <th>Check</th>
 <th>CMIP6</th>
+<th>CMIP6Plus</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
 <th>Description</th>
@@ -985,11 +1016,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks that the selected main data variable and explicitly required coordinate variables exist in the file.</td>
 </tr>
 <tr>
 <td>VAR004</td>
 <td>Coordinate-bounds shape</td>
+<td>✓</td>
 <td>✓</td>
 <td>—</td>
 <td>—</td>
@@ -1001,11 +1034,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks configured variable storage types or coordinate monotonicity. Flag variables use their specific integer type rules; monotonicity checks require increasing or decreasing values. These checks share this ID.</td>
 </tr>
 <tr>
 <td>VAR012</td>
 <td>Coordinate values inside interval bounds</td>
+<td>✓</td>
 <td>✓</td>
 <td>—</td>
 <td>—</td>
@@ -1017,11 +1052,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Checks that each dimension referenced by a checked variable exists in the NetCDF dataset.</td>
 </tr>
 <tr>
 <td>DIM002</td>
 <td>Positive dimension size</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -1036,6 +1073,7 @@
 <th>ID</th>
 <th>Check</th>
 <th>CMIP6</th>
+<th>CMIP6Plus</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
 <th>Description</th>
@@ -1048,11 +1086,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Within one file, checks time spacing and representative timestamps against frequency, cell methods and calendar. Uses the configured interpretation for monthly climatologies, daily cycles and monthly daily statistics.</td>
 </tr>
 <tr>
 <td>TIME002</td>
 <td>Time bounds and containment</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -1064,11 +1104,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Compares the filename's start/end time labels with the file's temporal coverage, using project-specific label precision and climatology-suffix rules.</td>
 </tr>
 <tr>
 <td>TIME003a</td>
 <td>Calendar recommendation</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -1083,6 +1125,7 @@
 <th>ID</th>
 <th>Check</th>
 <th>CMIP6</th>
+<th>CMIP6Plus</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
 <th>Description</th>
@@ -1093,6 +1136,7 @@
 <td>COORD000</td>
 <td>Coordinate metadata initialization</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Reports whether the ESGVoc coordinate metadata needed by enabled checks could be initialized, including missing or unusable catalogue prerequisites.</td>
@@ -1100,6 +1144,7 @@
 <tr>
 <td>COORD001</td>
 <td>Coordinate identity and structure</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -1109,6 +1154,7 @@
 <td>COORD002</td>
 <td>Main-variable coordinate order</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Checks that the main data variable uses the coordinate dimensions in the order required by its catalogue definition.</td>
@@ -1116,6 +1162,7 @@
 <tr>
 <td>COORD003</td>
 <td>Coordinate metadata and missing-value attributes</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -1125,6 +1172,7 @@
 <td>COORD004</td>
 <td>Coordinate recommendations</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Checks recommended coordinate metadata supplied by the catalogue, separately from mandatory attribute requirements.</td>
@@ -1132,6 +1180,7 @@
 <tr>
 <td>COORD004a</td>
 <td>Additional permitted coordinate metadata</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -1141,6 +1190,7 @@
 <td>COORD005</td>
 <td>Coordinate direction and monotonicity</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Checks monotonicity and stored direction, plus configured checks on physical coordinate values or formula-derived vertical profiles. Explicit time monotonicity can be handled by VAR005.</td>
@@ -1148,6 +1198,7 @@
 <tr>
 <td>COORD006</td>
 <td>Valid ranges</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -1157,6 +1208,7 @@
 <td>COORD007</td>
 <td>Requested coordinate values</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Compares supplied coordinate values with values requested by the catalogue, such as prescribed pressure levels or region labels.</td>
@@ -1164,6 +1216,7 @@
 <tr>
 <td>COORD008</td>
 <td>Coordinate bounds</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -1173,6 +1226,7 @@
 <td>COORD009</td>
 <td>Bounds and vertex naming</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Checks configured names of bounds/vertex variables and trailing dimensions, such as bnds, vertices and climatology_bnds. Mandatory and recommended naming can be configured separately.</td>
@@ -1180,6 +1234,7 @@
 <tr>
 <td>COORD010</td>
 <td>Auxiliary-coordinate associations</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -1189,6 +1244,7 @@
 <td>COORD011</td>
 <td>Horizontal-grid structure and geometry</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>✓</td>
 <td>Checks horizontal-coordinate dimensions, grid topology and complete latitude/longitude/vertex pairs. CMIP7 supports rectilinear, curvilinear and unstructured layouts; CORDEX currently supports rectilinear and curvilinear layouts.</td>
@@ -1197,6 +1253,7 @@
 <td>COORD011</td>
 <td>Registered grid mapping, region, label, cell count and nominal resolution</td>
 <td>—</td>
+<td>—</td>
 <td>✓</td>
 <td>—</td>
 <td>Compares the grid with registered mapping, region and cell-count metadata; checks nominal resolution and recommends appropriate registered labels or grid types for reduced output.</td>
@@ -1204,6 +1261,7 @@
 <tr>
 <td>COORD012</td>
 <td>Parametric vertical coordinates</td>
+<td>—</td>
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
@@ -1265,6 +1323,7 @@
 <th>ID</th>
 <th>Check</th>
 <th>CMIP6</th>
+<th>CMIP6Plus</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
 <th>Description</th>
@@ -1277,11 +1336,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Detects NaN values in the numeric data variable and records their locations.</td>
 </tr>
 <tr>
 <td>DATA002</td>
 <td>Infinite-value detection</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -1293,11 +1354,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Counts occurrences of _FillValue across the inspected slices and reports changes in that count, rather than treating every fill value as an error.</td>
 </tr>
 <tr>
 <td>DATA004</td>
 <td><code>missing_value</code> plausibility</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -1309,11 +1372,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Detects inspected data slices whose values are all identical and reports their locations.</td>
 </tr>
 <tr>
 <td>DATA006</td>
 <td>Physically impossible values</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
@@ -1325,6 +1390,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Detects spatial statistical outliers using the configured Z-score method and threshold (5 in the reference configuration).</td>
 </tr>
 <tr>
@@ -1333,11 +1399,13 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
+<td>✓</td>
 <td>Detects spatial statistical outliers using the interquartile-range method and configured multiplier (4.5 in the reference configuration).</td>
 </tr>
 <tr>
 <td>DATA009</td>
 <td>Time/time-bounds chunk size</td>
+<td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
