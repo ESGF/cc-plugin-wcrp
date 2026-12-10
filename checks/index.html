@@ -721,7 +721,7 @@
 <th>CMIP6</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
-<th>Conditions / notes</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
@@ -731,7 +731,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Project DRS and controlled vocabulary.</td>
+<td>Verifies that filename tokens appear in the project's required order and contain valid vocabulary values, such as variable, experiment and grid identifiers.</td>
 </tr>
 <tr>
 <td>FILE002</td>
@@ -739,7 +739,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Allowed data models are project-specific.</td>
+<td>Checks the NetCDF container and data model against the project's allowed formats, such as NETCDF4 or NETCDF4_CLASSIC.</td>
 </tr>
 <tr>
 <td>FILE003</td>
@@ -747,7 +747,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Controlled by <code>file.compression</code>; disabled by default in CMIP6 and CMIP7.</td>
+<td>Checks that compression level and shuffle settings match the configuration. Supported in all three suites; disabled by default for CMIP6 and CMIP7.</td>
 </tr>
 <tr>
 <td>FILE004a</td>
@@ -755,7 +755,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>HDF5 metadata inspection with pyfive.</td>
+<td>Uses pyfive to inspect whether the HDF5 file contains consolidated internal metadata, as required by the configured packing policy. Also applies to fixed fields.</td>
 </tr>
 <tr>
 <td>FILE004b</td>
@@ -763,7 +763,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Single chunk or contiguous storage, where a time coordinate exists.</td>
+<td>Checks that the time coordinate is stored contiguously or in a single chunk. Applies only to files with a time coordinate.</td>
 </tr>
 <tr>
 <td>FILE004c</td>
@@ -771,7 +771,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Applies when the relevant bounds variable exists.</td>
+<td>Checks that the time-bounds variable referenced by time:bounds is stored contiguously or in a single chunk.</td>
 </tr>
 <tr>
 <td>FILE004d</td>
@@ -779,7 +779,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Contiguous/single-chunk storage or configured size and frequency criteria.</td>
+<td>Checks the main variable's storage: contiguous or single-chunk cases, otherwise the minimum chunk size (4 MiB by default) and configured frequency-specific criteria.</td>
 </tr>
 <tr>
 <td>PATH001</td>
@@ -787,7 +787,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Requires a path matching the project archive structure.</td>
+<td>Compares archive-directory tokens with the corresponding global attributes, for example the directory's experiment_id with the file's experiment_id.</td>
 </tr>
 <tr>
 <td>PATH002</td>
@@ -795,7 +795,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Requires a project archive path.</td>
+<td>Checks that metadata encoded in the filename agrees with the enclosing archive directories, such as model, experiment, member and variable.</td>
 </tr>
 <tr>
 <td>PATH003</td>
@@ -803,11 +803,10 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>ESGVoc-backed directory validation.</td>
+<td>Validates the directory hierarchy and its vocabulary values against the project's ESGVoc DRS definition; requires a project archive path.</td>
 </tr>
 </tbody>
 </table>
-<p>Internal packing checks have separate metadata, time and data configuration sections. A fixed field has no time coordinate to inspect, but metadata and data packing can still be checked. These checks are distinct from <code>DATA009</code> in the Data plugin.</p>
 <h2 id="attribute-and-consistency-checks">Attribute and consistency checks</h2>
 <table>
 <thead>
@@ -817,7 +816,7 @@
 <th>CMIP6</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
-<th>Conditions / notes</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
@@ -827,7 +826,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Includes conditional requirements and registry-defined attributes.</td>
+<td>Checks that each required global or variable attribute exists. Conditional and registry-backed requirements apply only when the relevant condition or registry field is defined.</td>
 </tr>
 <tr>
 <td>ATTR002</td>
@@ -835,7 +834,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>According to the configured attribute rule.</td>
+<td>Checks the attribute's configured type, such as string, integer, floating-point value or the same storage type as its parent variable.</td>
 </tr>
 <tr>
 <td>ATTR003</td>
@@ -843,7 +842,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Where applicable to the attribute value.</td>
+<td>Checks that applicable text attributes can be encoded as valid UTF-8.</td>
 </tr>
 <tr>
 <td>ATTR004</td>
@@ -851,7 +850,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Pattern, constant, threshold, enumeration, variable reference or vocabulary/registry comparison.</td>
+<td>Checks attribute values against a configured pattern, constant, threshold, allowed list, variable reference or ESGVoc/variable-registry definition.</td>
 </tr>
 <tr>
 <td>ATTR005</td>
@@ -859,7 +858,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Project-specific filename tokens.</td>
+<td>Checks that filename tokens agree with matching global attributes, for example source_id, experiment_id and variant_label.</td>
 </tr>
 <tr>
 <td>ATTR006a</td>
@@ -867,7 +866,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>Variant consistency family.</td>
+<td>Checks that the realization component r in variant_label agrees with realization_index.</td>
 </tr>
 <tr>
 <td>ATTR006b</td>
@@ -875,7 +874,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>Variant consistency family.</td>
+<td>Checks that the initialization component i in variant_label agrees with initialization_index.</td>
 </tr>
 <tr>
 <td>ATTR006c</td>
@@ -883,7 +882,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>Variant consistency family.</td>
+<td>Checks that the physics component p in variant_label agrees with physics_index.</td>
 </tr>
 <tr>
 <td>ATTR006d</td>
@@ -891,7 +890,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>Variant consistency family.</td>
+<td>Checks that the forcing component f in variant_label agrees with forcing_index.</td>
 </tr>
 <tr>
 <td>ATTR007a</td>
@@ -899,7 +898,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>Registry-defined relationship.</td>
+<td>Checks that activity_id is an activity associated with experiment_id in the project registry.</td>
 </tr>
 <tr>
 <td>ATTR007b</td>
@@ -907,7 +906,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>Registry-defined relationship.</td>
+<td>Checks that the experiment description agrees with the description registered for experiment_id.</td>
 </tr>
 <tr>
 <td>ATTR007c</td>
@@ -915,7 +914,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>When the relationship is defined.</td>
+<td>Checks parent_experiment_id against the parent experiment or experiments allowed by the registry for experiment_id.</td>
 </tr>
 <tr>
 <td>ATTR007d</td>
@@ -923,7 +922,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>Configured by default for CMIP6; available through the CMIP7 consistency rules.</td>
+<td>Checks sub_experiment_id against the sub-experiments associated with experiment_id. Enabled by default for CMIP6; available through CMIP7 consistency rules.</td>
 </tr>
 <tr>
 <td>ATTR008</td>
@@ -931,7 +930,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>—</td>
-<td>CMIP6: table ID vs frequency. CMIP7: frequency vs branded variable/Data Request.</td>
+<td>For CMIP6, compares frequency with table_id. For CMIP7, reports when the branded variable is supplied at a frequency not requested by the Data Request.</td>
 </tr>
 <tr>
 <td>ATTR009</td>
@@ -939,7 +938,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Registry-defined relationship.</td>
+<td>Checks that the institution description matches the registry entry selected by institution_id.</td>
 </tr>
 <tr>
 <td>ATTR010</td>
@@ -947,7 +946,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Enabled relationships depend on the project configuration.</td>
+<td>Checks that institution_id is associated with source_id in the registry; CORDEX can also check the corresponding driving-model relationship.</td>
 </tr>
 <tr>
 <td>ATTR011</td>
@@ -955,7 +954,7 @@
 <td>—</td>
 <td>—</td>
 <td>✓</td>
-<td>CORDEX source, driving-source, domain and experiment relationships.</td>
+<td>Checks configured CORDEX registry relationships, such as source_id vs source/source_type/license, domain_id vs domain, and driving-source or experiment metadata.</td>
 </tr>
 <tr>
 <td>ATTR012</td>
@@ -963,11 +962,10 @@
 <td>—</td>
 <td>✓</td>
 <td>—</td>
-<td>A requested-region advisory, not a blanket prohibition on other valid regions.</td>
+<td>Reports when a valid branded variable is supplied for a region not requested by the CMIP7 Data Request; this is a request-coverage advisory.</td>
 </tr>
 </tbody>
 </table>
-<p>Main flag variables, such as <code>basin</code>, have separate type and attribute rules in the CMIP7 configuration. See <a href="../configuration/#flag-variables">flag-variable configuration</a>.</p>
 <h2 id="variables-and-dimensions">Variables and dimensions</h2>
 <table>
 <thead>
@@ -977,7 +975,7 @@
 <th>CMIP6</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
-<th>Conditions / notes</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
@@ -987,7 +985,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Main variable and configured coordinate checks.</td>
+<td>Checks that the selected main data variable and explicitly required coordinate variables exist in the file.</td>
 </tr>
 <tr>
 <td>VAR004</td>
@@ -995,7 +993,7 @@
 <td>✓</td>
 <td>—</td>
 <td>—</td>
-<td>CMIP7/CORDEX use catalogue-backed bounds checks instead.</td>
+<td>Checks that a declared bounds variable exists and has dimensions and vertex counts compatible with its coordinate, including scalar, interval and polygon bounds.</td>
 </tr>
 <tr>
 <td>VAR005</td>
@@ -1003,7 +1001,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>These existing result types share this ID; distinguish them by their result description.</td>
+<td>Checks configured variable storage types or coordinate monotonicity. Flag variables use their specific integer type rules; monotonicity checks require increasing or decreasing values. These checks share this ID.</td>
 </tr>
 <tr>
 <td>VAR012</td>
@@ -1011,7 +1009,7 @@
 <td>✓</td>
 <td>—</td>
 <td>—</td>
-<td>Legacy interval-bounds helper; time also has TIME002.</td>
+<td>For interval bounds shaped (n, 2), checks that each coordinate value lies between its two bounds, regardless of increasing or decreasing bound order.</td>
 </tr>
 <tr>
 <td>DIM001</td>
@@ -1019,7 +1017,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>For variables handled by configured dimension rules.</td>
+<td>Checks that each dimension referenced by a checked variable exists in the NetCDF dataset.</td>
 </tr>
 <tr>
 <td>DIM002</td>
@@ -1027,11 +1025,10 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>For variables handled by configured dimension rules.</td>
+<td>Checks that each checked dimension contains at least one element rather than having length zero.</td>
 </tr>
 </tbody>
 </table>
-<p><code>VAR010</code> (shape vs dimensions) and <code>DIM003</code> (dimension size) exist as atomic helpers but are not enabled by these reference configurations. Do not infer active IDs from old comments in TOML files: the emitted result and the plugin's orchestration code are authoritative. Coordinate catalogue checks provide additional shape and dimension validation under <code>COORD…</code> IDs.</p>
 <h2 id="time-checks">Time checks</h2>
 <table>
 <thead>
@@ -1041,7 +1038,7 @@
 <th>CMIP6</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
-<th>Conditions / notes</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
@@ -1051,7 +1048,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Frequency, cell methods, calendar and configured climatology interpretation.</td>
+<td>Within one file, checks time spacing and representative timestamps against frequency, cell methods and calendar. Uses the configured interpretation for monthly climatologies, daily cycles and monthly daily statistics.</td>
 </tr>
 <tr>
 <td>TIME002</td>
@@ -1059,7 +1056,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Ordinary bounds or the appropriate climatology envelope.</td>
+<td>Checks that time bounds have shape (n, 2), match the number of timestamps and contain the corresponding time values; uses climatology bounds where appropriate.</td>
 </tr>
 <tr>
 <td>TIME003</td>
@@ -1067,7 +1064,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Project-specific label precision and climatology suffix policy.</td>
+<td>Compares the filename's start/end time labels with the file's temporal coverage, using project-specific label precision and climatology-suffix rules.</td>
 </tr>
 <tr>
 <td>TIME003a</td>
@@ -1075,13 +1072,11 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Distinct from rejecting an unsupported calendar.</td>
+<td>Reports supported but discouraged calendar choices, such as standard when proleptic_gregorian is preferred. Invalid calendar values are checked separately.</td>
 </tr>
 </tbody>
 </table>
-<p>These are <strong>single-file</strong> checks. Inter-file time continuity and inter-dataset comparisons are performed by esgf-qa, not by these plugin checks.</p>
 <h2 id="catalogue-backed-coordinate-checks">Catalogue-backed coordinate checks</h2>
-<p>CMIP7 and CORDEX-CMIP6 share the coordinate-validation implementation. They do not enable exactly the same policies: CMIP7 additionally uses registered grid metadata and Data Request information. CMIP6 retains explicit coordinate rules rather than enabling this complete suite.</p>
 <table>
 <thead>
 <tr>
@@ -1090,7 +1085,7 @@
 <th>CMIP6</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
-<th>Conditions / notes</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
@@ -1100,7 +1095,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Initialization status and failures for enabled catalogue-backed checks.</td>
+<td>Reports whether the ESGVoc coordinate metadata needed by enabled checks could be initialized, including missing or unusable catalogue prerequisites.</td>
 </tr>
 <tr>
 <td>COORD001</td>
@@ -1108,7 +1103,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Expected coordinates and dimensions.</td>
+<td>Checks that expected coordinates exist and have the names, roles and dimension structure defined by the coordinate catalogue.</td>
 </tr>
 <tr>
 <td>COORD002</td>
@@ -1116,7 +1111,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Catalogue-defined dimension order.</td>
+<td>Checks that the main data variable uses the coordinate dimensions in the order required by its catalogue definition.</td>
 </tr>
 <tr>
 <td>COORD003</td>
@@ -1124,7 +1119,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Separately configurable value, integrity and prohibition policies.</td>
+<td>Checks coordinate attributes against the catalogue and configured fill/missing-value policies, including invalid values, disagreement between attributes and attributes prohibited on some coordinate types.</td>
 </tr>
 <tr>
 <td>COORD004</td>
@@ -1132,7 +1127,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Catalogue recommendations.</td>
+<td>Checks recommended coordinate metadata supplied by the catalogue, separately from mandatory attribute requirements.</td>
 </tr>
 <tr>
 <td>COORD004a</td>
@@ -1140,7 +1135,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Configured exceptions when the catalogue field is unset.</td>
+<td>Reports extra coordinate attributes explicitly permitted by configuration when their catalogue field is unset, for example computed_standard_name.</td>
 </tr>
 <tr>
 <td>COORD005</td>
@@ -1148,7 +1143,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Optional direct-physical and formula-derived checks; time monotonicity may be delegated to VAR005.</td>
+<td>Checks monotonicity and stored direction, plus configured checks on physical coordinate values or formula-derived vertical profiles. Explicit time monotonicity can be handled by VAR005.</td>
 </tr>
 <tr>
 <td>COORD006</td>
@@ -1156,7 +1151,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Project-specific auxiliary latitude/longitude policies; CMIP7 also configures a single-cycle longitude check.</td>
+<td>Checks coordinate values against allowed ranges. Includes project-specific auxiliary latitude/longitude ranges and, for CMIP7, confinement of longitudes to one cycle.</td>
 </tr>
 <tr>
 <td>COORD007</td>
@@ -1164,7 +1159,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>When specified by the coordinate catalogue.</td>
+<td>Compares supplied coordinate values with values requested by the catalogue, such as prescribed pressure levels or region labels.</td>
 </tr>
 <tr>
 <td>COORD008</td>
@@ -1172,7 +1167,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Structure and values; time-bound ownership is coordinated with TIME002.</td>
+<td>Checks bounds and vertices against their coordinate definitions, including structure and applicable value checks. Dedicated time-bound checks are coordinated with TIME002.</td>
 </tr>
 <tr>
 <td>COORD009</td>
@@ -1180,7 +1175,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Mandatory/recommended naming differs between projects.</td>
+<td>Checks configured names of bounds/vertex variables and trailing dimensions, such as bnds, vertices and climatology_bnds. Mandatory and recommended naming can be configured separately.</td>
 </tr>
 <tr>
 <td>COORD010</td>
@@ -1188,7 +1183,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Includes configured requirements for site coordinates.</td>
+<td>Checks that the main variable references the required auxiliary coordinates and that their dimensions are compatible, including latitude/longitude associations for configured site coordinates.</td>
 </tr>
 <tr>
 <td>COORD011</td>
@@ -1196,7 +1191,7 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Rectilinear, curvilinear or unstructured topology and missing geometry.</td>
+<td>Checks horizontal-coordinate dimensions, grid topology and complete latitude/longitude/vertex pairs. CMIP7 supports rectilinear, curvilinear and unstructured layouts; CORDEX currently supports rectilinear and curvilinear layouts.</td>
 </tr>
 <tr>
 <td>COORD011</td>
@@ -1204,7 +1199,7 @@
 <td>—</td>
 <td>✓</td>
 <td>—</td>
-<td>CMIP7 policies driven by registered grid metadata and topology mappings.</td>
+<td>Compares the grid with registered mapping, region and cell-count metadata; checks nominal resolution and recommends appropriate registered labels or grid types for reduced output.</td>
 </tr>
 <tr>
 <td>COORD012</td>
@@ -1212,62 +1207,58 @@
 <td>—</td>
 <td>✓</td>
 <td>✓</td>
-<td>Formula terms, dimensions and associations.</td>
+<td>Checks the variables referenced by formula_terms, their dimensions and their coordinate associations for parametric vertical coordinates, such as hybrid pressure levels.</td>
 </tr>
 </tbody>
 </table>
-<p>The <a href="../configuration/#catalogue-backed-coordinates">configuration reference</a> lists the individual <code>coordinates.registry.*</code> switches, including subchecks sharing a result ID.</p>
 <h2 id="cordex-cmip6-specific-checks">CORDEX-CMIP6-specific checks</h2>
-<p>These checks use <code>cordex.toml</code> in addition to the shared configuration.</p>
 <table>
 <thead>
 <tr>
 <th>ID</th>
 <th>Check</th>
-<th>Conditions / notes</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>CDXA001</td>
 <td>CORDEX-specific attributes</td>
-<td>Several checks share this ID: grid mapping, domain, institution, references, version realization, grid and driving attributes.</td>
+<td>Checks configured CORDEX attributes, including grid_mapping, domain_id, institution, references, version realization and driving-model metadata. Several checks share this ID.</td>
 </tr>
 <tr>
 <td>CDXV001</td>
 <td>Longitude value range</td>
-<td>CORDEX-specific range policy.</td>
+<td>Checks longitude values against the CORDEX-specific allowed-range rules.</td>
 </tr>
 <tr>
 <td>CDXV002</td>
 <td>Horizontal-axis bounds</td>
-<td>Where required for the grid.</td>
+<td>Checks the declared bounds of the grid's horizontal axes, such as projected x/y or rotated rlon/rlat coordinates.</td>
 </tr>
 <tr>
 <td>CDXV003</td>
 <td>Latitude/longitude bounds</td>
-<td>Where required for the grid.</td>
+<td>Checks latitude/longitude bounds for the horizontal grid, including their compatibility with the discovered coordinates.</td>
 </tr>
 <tr>
 <td>CDXT001</td>
 <td>Temporal file segmentation</td>
-<td>The method is called <code>check_time_chunking</code>; it checks archive time segments, not HDF5 chunk storage.</td>
+<td>Checks temporal file segmentation against the frequency and CORDEX archive rules, including relevant simulation endpoints. Despite the method name check_time_chunking, this concerns time coverage, not HDF5 chunks.</td>
 </tr>
 <tr>
 <td>CDXT003</td>
 <td>CORDEX calendar</td>
-<td>Project-specific calendar requirements.</td>
+<td>Checks the time calendar against CORDEX project requirements.</td>
 </tr>
 <tr>
 <td>CDXT004</td>
 <td>CORDEX time units</td>
-<td>Project-specific time-unit requirements.</td>
+<td>Checks the format and reference time of time:units against CORDEX project requirements.</td>
 </tr>
 </tbody>
 </table>
-<p>The source also contains a legacy <code>CDXT002</code> time-range helper. It is not called by the current CORDEX plugin; filename time coverage is handled by TIME003.</p>
 <h2 id="data-plausibility-checks">Data plausibility checks</h2>
-<p>These checks run only when the separate <code>wcrp_data</code> suite is selected. Their switches and thresholds are in <code>plugins/data_plausibility/resources/wcrp_config.toml</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1276,7 +1267,7 @@
 <th>CMIP6</th>
 <th>CMIP7</th>
 <th>CORDEX-CMIP6</th>
-<th>Conditions / notes</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
@@ -1286,7 +1277,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Numeric data variable.</td>
+<td>Detects NaN values in the numeric data variable and records their locations.</td>
 </tr>
 <tr>
 <td>DATA002</td>
@@ -1294,7 +1285,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Numeric data variable.</td>
+<td>Detects positive or negative infinite values in the numeric data variable and records their locations.</td>
 </tr>
 <tr>
 <td>DATA003</td>
@@ -1302,7 +1293,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Fill-value distribution.</td>
+<td>Counts occurrences of _FillValue across the inspected slices and reports changes in that count, rather than treating every fill value as an error.</td>
 </tr>
 <tr>
 <td>DATA004</td>
@@ -1310,7 +1301,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Missing-value distribution.</td>
+<td>Counts occurrences of missing_value across the inspected slices and reports changes in that count.</td>
 </tr>
 <tr>
 <td>DATA005</td>
@@ -1318,7 +1309,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Data variability.</td>
+<td>Detects inspected data slices whose values are all identical and reports their locations.</td>
 </tr>
 <tr>
 <td>DATA006</td>
@@ -1326,7 +1317,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Requires applicable variable/project thresholds.</td>
+<td>Detects values outside the configured physical limits for the variable and project. Requires applicable thresholds; unavailable thresholds do not establish that the data are physically valid.</td>
 </tr>
 <tr>
 <td>DATA007</td>
@@ -1334,7 +1325,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Configured threshold: 5.</td>
+<td>Detects spatial statistical outliers using the configured Z-score method and threshold (5 in the reference configuration).</td>
 </tr>
 <tr>
 <td>DATA008</td>
@@ -1342,7 +1333,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Configured multiplier: 4.5.</td>
+<td>Detects spatial statistical outliers using the interquartile-range method and configured multiplier (4.5 in the reference configuration).</td>
 </tr>
 <tr>
 <td>DATA009</td>
@@ -1350,7 +1341,7 @@
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
-<td>Not applicable without a time dimension; separate from FILE004b/c.</td>
+<td>Compares the time-dimension chunk length with the complete time-axis length for the time/time-bounds storage check. Not applicable without time; distinct from FILE004b/c.</td>
 </tr>
 </tbody>
 </table>
