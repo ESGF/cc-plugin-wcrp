@@ -456,10 +456,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-plausibility-wcrp_data" class="md-nav__link">
+  <a href="#data-plausibility-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data plausibility: wcrp_data
+        Data plausibility checks
       
     </span>
   </a>
@@ -675,10 +675,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-plausibility-wcrp_data" class="md-nav__link">
+  <a href="#data-plausibility-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data plausibility: wcrp_data
+        Data plausibility checks
       
     </span>
   </a>
@@ -707,13 +707,11 @@
 
 <h1 id="checks-overview">Checks overview</h1>
 <p>Project plugins validate file metadata, coordinates, time axes and archive conventions. The separate <code>wcrp_data</code> plugin checks numeric data values. Run the native CF suite alongside the project suite; see <a href="../cf_plugin/">CF checks</a>.</p>
-<p>The tables below describe the <strong>reference configurations shipped in this repository</strong>, not every helper available in the source code. Custom TOML configurations can change which checks run and their severity.</p>
+<p>The tables below show project support. Execution depends on the configuration and the relevant dataset features.</p>
 <ul>
-<li><strong>✓</strong>: configured for this project; execution still depends on the relevant variable, attribute or dataset feature being present.</li>
-<li><strong>Optional</strong>: supported by the plugin, but not enabled in its reference configuration.</li>
-<li><strong>—</strong>: not used by this project's reference configuration. Similar requirements may be covered by another check family or by CF.</li>
+<li><strong>✓</strong>: supported.</li>
+<li><strong>—</strong>: not supported by this project suite; similar requirements may be covered by another check family or by CF.</li>
 </ul>
-<p>The columns compare CMIP6, CMIP7 and CORDEX-CMIP6. The Data plugin has its own inventory below. An ID identifies a result family: a family can produce several findings, with different configured severities. CLI <code>-i</code> and <code>-s</code> select <strong>checker method names</strong>, not these IDs; see <a href="../usage/">Usage</a>.</p>
 <h2 id="file-and-drs-checks">File and DRS checks</h2>
 <table>
 <thead>
@@ -746,10 +744,10 @@
 <tr>
 <td>FILE003</td>
 <td>Compression level and shuffle</td>
-<td>Optional</td>
-<td>Optional</td>
 <td>✓</td>
-<td>Controlled by <code>file.compression</code>.</td>
+<td>✓</td>
+<td>✓</td>
+<td>Controlled by <code>file.compression</code>; disabled by default in CMIP6 and CMIP7.</td>
 </tr>
 <tr>
 <td>FILE004a</td>
@@ -923,9 +921,9 @@
 <td>ATTR007d</td>
 <td>Experiment vs sub-experiment</td>
 <td>✓</td>
+<td>✓</td>
 <td>—</td>
-<td>—</td>
-<td>Enabled in the CMIP6 configuration.</td>
+<td>Configured by default for CMIP6; available through the CMIP7 consistency rules.</td>
 </tr>
 <tr>
 <td>ATTR008</td>
@@ -947,7 +945,7 @@
 <td>ATTR010</td>
 <td>Source ID vs institution ID</td>
 <td>✓</td>
-<td>—</td>
+<td>✓</td>
 <td>✓</td>
 <td>Enabled relationships depend on the project configuration.</td>
 </tr>
@@ -1268,14 +1266,16 @@
 </tbody>
 </table>
 <p>The source also contains a legacy <code>CDXT002</code> time-range helper. It is not called by the current CORDEX plugin; filename time coverage is handled by TIME003.</p>
-<h2 id="data-plausibility-wcrp_data">Data plausibility: <code>wcrp_data</code></h2>
+<h2 id="data-plausibility-checks">Data plausibility checks</h2>
 <p>These checks run only when the separate <code>wcrp_data</code> suite is selected. Their switches and thresholds are in <code>plugins/data_plausibility/resources/wcrp_config.toml</code>.</p>
 <table>
 <thead>
 <tr>
 <th>ID</th>
 <th>Check</th>
-<th>Reference severity</th>
+<th>CMIP6</th>
+<th>CMIP7</th>
+<th>CORDEX-CMIP6</th>
 <th>Conditions / notes</th>
 </tr>
 </thead>
@@ -1283,60 +1283,77 @@
 <tr>
 <td>DATA001</td>
 <td>NaN detection</td>
-<td>H</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Numeric data variable.</td>
 </tr>
 <tr>
 <td>DATA002</td>
 <td>Infinite-value detection</td>
-<td>H</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Numeric data variable.</td>
 </tr>
 <tr>
 <td>DATA003</td>
 <td><code>_FillValue</code> plausibility</td>
-<td>M</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Fill-value distribution.</td>
 </tr>
 <tr>
 <td>DATA004</td>
 <td><code>missing_value</code> plausibility</td>
-<td>M</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Missing-value distribution.</td>
 </tr>
 <tr>
 <td>DATA005</td>
 <td>Constant-field detection</td>
-<td>M</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Data variability.</td>
 </tr>
 <tr>
 <td>DATA006</td>
 <td>Physically impossible values</td>
-<td>H</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Requires applicable variable/project thresholds.</td>
 </tr>
 <tr>
 <td>DATA007</td>
 <td>Spatial statistical outliers: Z-score</td>
-<td>M</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Configured threshold: 5.</td>
 </tr>
 <tr>
 <td>DATA008</td>
 <td>Spatial statistical outliers: IQR</td>
-<td>M</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Configured multiplier: 4.5.</td>
 </tr>
 <tr>
 <td>DATA009</td>
 <td>Time/time-bounds chunk size</td>
-<td>M</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
 <td>Not applicable without a time dimension; separate from FILE004b/c.</td>
 </tr>
 </tbody>
 </table>
-<p>The reference DATA006 severity is H. A downstream report may reclassify findings for a specific analysis; that does not change the plugin's shipped severity.</p>
 
 
 
