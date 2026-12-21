@@ -210,8 +210,12 @@ def validate_formula_term(
         level_name = str(
             catalog.data_coordinates.get(generic_id, {}).get("out_name") or ""
         )
+        fixed_field = ncattr(ds, "frequency") == "fx"
         for dimension_id in reversed(expected_dimensions):
             coordinate_entry = catalog.data_coordinates.get(dimension_id, {})
+            if fixed_field and coordinate_entry.get("axis") == "T":
+                # Fixed fields omit time from shared formula-term definitions.
+                continue
             coordinate_kind = reference_id(coordinate_entry.get("coordinate_type"))
             if coordinate_kind == "generic_horizontal":
                 if horizontal_dimensions is None:

@@ -15,11 +15,11 @@ from netCDF4 import Dataset
 
 from checks.coordinate_checks.formulas import formula_vertical_profile
 from checks.coordinate_checks.esgvoc import (
-    _get_api, _all, MODEL_LEVEL_FIELDS, FORMULA_TERM_FIELDS,
+    _get_api, _all, load_catalog, MODEL_LEVEL_FIELDS, FORMULA_TERM_FIELDS,
 )
 from checks.coordinate_checks.model import Catalog, records_by_id, reference_id, reference_ids
 from checks.coordinate_checks.validation import Findings
-from checks.coordinate_checks.vertical import validate_model_level
+from checks.coordinate_checks.vertical import validate_formula_term, validate_model_level
 
 
 # Use the same project collections, fields and compatibility gate as the plugin.
@@ -131,6 +131,21 @@ def model_file(request, tmp_path):
     with Dataset(tmp_path / (request.param + ".nc"), "w") as ds:
         coordinate, catalog, mapping = build_file(ds, entry)
         yield ds, entry, coordinate, catalog, mapping
+
+
+def test_fixed_masscello_accepts_time_independent_eta(tmp_path):
+    catalog = load_catalog("masscello_ti-ol-hxy-sea")
+    term = catalog.formula_terms["eta"]
+    with Dataset(tmp_path / "masscello.nc", "w") as ds:
+        ds.frequency = "fx"
+        ds.createDimension("j", 2)
+        ds.createDimension("i", 3)
+        eta = ds.createVariable("eta", "f4", ("j", "i"))
+        attributes(eta, term)
+        eta[:] = 0.0
+        findings = Findings(FAMILIES)
+        validate_formula_term(findings, ds, "eta", term, "olevel", catalog, ("j", "i"))
+        assert not any(findings.messages.values()), findings.messages
 
 
 def test_model_level_metadata_and_bounds(model_file):
